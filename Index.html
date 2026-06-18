@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Construction Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef; --surface:#ffffff; --surface-2:#f0ede6;
+    --ink:#23211c; --ink-soft:#6b6860; --ink-faint:#9a968c;
+    --line:#e4e0d6; --line-2:#d6d1c4;
+    --brand:#0f6e56; --brand-soft:#e1f5ee; --brand-ink:#0a4a3a;
+    --blue:#185fa5; --blue-soft:#e6f1fb;
+    --amber:#854f0b; --amber-soft:#faeeda;
+    --red:#a32d2d; --red-soft:#fceaea;
+    --r:14px; --r-sm:10px; --tap:48px;
+    --shadow:0 1px 2px rgba(40,36,28,.04), 0 4px 16px rgba(40,36,28,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{background:var(--bg);color:var(--ink);font-family:'Anek Tamil',system-ui,sans-serif;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  body{padding-bottom:calc(var(--tap) + 28px)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  header{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+  .head-in{display:flex;align-items:center;gap:12px;padding:12px 16px;max-width:1080px;margin:0 auto}
+  .logo{width:38px;height:38px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+  .title h1{font-size:17px;font-weight:600;line-height:1.15}
+  .title p{font-size:12px;color:var(--ink-soft)}
+  .head-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .lang{display:inline-flex;background:var(--surface-2);border-radius:99px;padding:3px}
+  .lang button{border:0;background:transparent;padding:6px 12px;border-radius:99px;font-family:inherit;font-size:13px;color:var(--ink-soft);cursor:pointer;font-weight:500}
+  .lang button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .who{font-size:12px;color:var(--ink-soft);background:var(--surface-2);padding:6px 10px;border-radius:99px;cursor:pointer;border:1px solid var(--line)}
+  .top-tabs{display:none;gap:4px;border-bottom:1px solid var(--line);padding:0 16px;max-width:1080px;margin:0 auto}
+  .top-tabs button{border:0;background:transparent;padding:13px 16px;font-family:inherit;font-size:15px;color:var(--ink-soft);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500}
+  .top-tabs button.on{color:var(--brand);border-bottom-color:var(--brand)}
+  main{padding-top:18px}
+  .view{display:none;animation:fade .25s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .grid{display:grid;gap:12px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:720px){.metrics{grid-template-columns:repeat(4,1fr)}}
+  .metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+  .metric .lab{font-size:12.5px;color:var(--ink-soft);margin-bottom:6px}
+  .metric .val{font-size:23px;font-weight:600;letter-spacing:-.01em}
+  .val.ok{color:var(--brand)} .val.warn{color:var(--amber)} .val.danger{color:var(--red)}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);margin-top:12px}
+  .panel h2{font-size:15px;font-weight:600;margin-bottom:12px}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .panel-head h2{margin:0}
+  .two-col{display:grid;gap:12px}
+  @media(min-width:720px){.two-col{grid-template-columns:1fr 1fr}}
+  .bar{height:9px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin:6px 0}
+  .bar > i{display:block;height:100%;border-radius:99px;transition:width .5s}
+  .rowline{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin:4px 0}
+  .rowline b{color:var(--ink);font-weight:600}
+  .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th{text-align:left;font-size:12px;color:var(--ink-soft);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  .amt{text-align:right;font-weight:600;white-space:nowrap}
+  th.amt{text-align:right}
+  .tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+  .t-direct{background:var(--blue-soft);color:var(--blue)}
+  .t-todad{background:var(--amber-soft);color:var(--amber)}
+  .t-adv{background:var(--brand-soft);color:var(--brand-ink)}
+  .t-reimb{background:var(--red-soft);color:var(--red)}
+  .floortag{font-size:11px;color:var(--ink-soft);background:var(--surface-2);padding:2px 8px;border-radius:6px}
+  .iconbtn{border:1px solid var(--line-2);background:transparent;width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:14px;line-height:1;color:var(--ink-soft)}
+  .iconbtn.del{color:var(--red)}
+  .iconbtn:active{transform:scale(.94)}
+  .receipt-link{font-size:12px;color:var(--blue);text-decoration:none;white-space:nowrap}
+  .empty{text-align:center;color:var(--ink-faint);padding:30px 12px;font-size:14px}
+  .m-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:13px 15px;box-shadow:var(--shadow);margin-bottom:10px}
+  .m-card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .m-card .mat{font-weight:600;font-size:15px;line-height:1.25}
+  .m-card .sub{font-size:12.5px;color:var(--ink-soft);margin-top:2px}
+  .m-card .meta{font-size:12.5px;color:var(--ink-soft);margin-top:3px}
+  .m-card .a{font-size:17px;font-weight:700;white-space:nowrap}
+  .m-card .foot{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+  label{display:block;font-size:13px;color:var(--ink-soft);font-weight:500;margin:0 0 5px}
+  input,select,textarea{width:100%;font-family:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-sm);padding:0 13px;height:var(--tap)}
+  textarea{height:auto;padding:11px 13px;resize:vertical}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6860' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:36px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .field{margin-bottom:14px}
+  .fgrid{display:grid;gap:14px}
+  @media(min-width:560px){.fg2{grid-template-columns:1fr 1fr}.fg3{grid-template-columns:1fr 1fr 1fr}.fgqty{grid-template-columns:1.2fr .8fr 1fr}}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:5px}
+  .hint b{color:var(--brand-ink);font-weight:600}
+  .btn{height:var(--tap);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .btn:active{transform:scale(.985)}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-ghost{border-color:transparent;color:var(--ink-soft)}
+  .btn-sm{height:38px;font-size:13px;padding:0 14px}
+  .msg{font-size:13px;font-weight:600;margin-left:4px}
+  .msg.ok{color:var(--brand)} .msg.err{color:var(--red)}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  @media(min-width:560px){.seg{grid-template-columns:repeat(4,1fr)}}
+  .seg button{border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:11px 10px;font-family:inherit;cursor:pointer;text-align:left;min-height:var(--tap)}
+  .seg button .s1{display:block;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.2}
+  .seg button .s2{display:block;font-size:11.5px;color:var(--ink-soft);margin-top:2px}
+  .seg button.on{border-color:var(--brand);background:var(--brand-soft)}
+  .seg button.on .s1{color:var(--brand-ink)}
+  .picker-btn{height:var(--tap);width:100%;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;font-size:16px;color:var(--ink)}
+  .picker-btn.empty-sel{color:var(--ink-faint)}
+  .sheet{position:fixed;inset:0;z-index:60;display:none}
+  .sheet.on{display:block}
+  .sheet-bg{position:absolute;inset:0;background:rgba(35,33,28,.45)}
+  .sheet-panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;background:var(--bg);border-radius:20px 20px 0 0;display:flex;flex-direction:column;animation:up .25s ease}
+  @media(min-width:720px){.sheet-panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:560px;max-height:80vh;border-radius:18px}}
+  @keyframes up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .sheet-head{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+  .sheet-head input{margin-top:10px}
+  .sheet-body{overflow-y:auto;padding:8px 10px 20px;-webkit-overflow-scrolling:touch}
+  .grp-title{font-size:12px;font-weight:700;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em;padding:14px 8px 6px}
+  .pick-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;cursor:pointer}
+  .pick-item:active{background:var(--surface-2)}
+  .pick-item .n1{font-size:15px;font-weight:500}
+  .pick-item .n2{font-size:12.5px;color:var(--ink-soft)}
+  .pick-item .u{font-size:11px;color:var(--ink-soft);background:var(--surface-2);padding:2px 8px;border-radius:6px}
+  .photo-row{display:flex;align-items:center;gap:12px}
+  .photo-thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line-2);display:none}
+  .botnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .botnav button{flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;color:var(--ink-soft);font-family:inherit;font-size:11px;font-weight:500}
+  .botnav button.on{color:var(--brand)}
+  .botnav svg{width:22px;height:22px}
+  @media(min-width:720px){.botnav{display:none}.top-tabs{display:flex}body{padding-bottom:40px}}
+  .fab{position:fixed;right:18px;bottom:calc(var(--tap) + 22px + env(safe-area-inset-bottom));z-index:45;width:56px;height:56px;border-radius:50%;background:var(--brand);color:#fff;border:0;font-size:28px;box-shadow:0 6px 20px rgba(15,110,86,.4);cursor:pointer;display:grid;place-items:center}
+  @media(min-width:720px){.fab{display:none}}
+  .banner{background:var(--amber-soft);color:var(--amber);font-size:12.5px;padding:8px 14px;text-align:center;border-bottom:1px solid var(--line)}
+  .info{background:var(--blue-soft);color:var(--blue);border-radius:var(--r-sm);padding:11px 14px;font-size:13px;line-height:1.5;margin-bottom:14px}
+  .loading{text-align:center;color:var(--ink-faint);padding:40px;font-size:14px}
+  .chart{width:100%;overflow-x:auto}
+  .chart svg{display:block}
+  .editbadge{background:var(--amber-soft);color:var(--amber);font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
+</style>
+</head>
+<body>
+
+<div id="demo-banner" class="banner" style="display:none"></div>
+
+<header>
+  <div class="head-in">
+    <div class="logo">₹</div>
+    <div class="title">
+      <h1 data-en="House Build Tracker" data-ta="வீடு கட்டுமான கணக்கு">House Build Tracker</h1>
+      <p data-en="Shenoy Nagar, Chennai" data-ta="ஷெனாய் நகர், சென்னை">Shenoy Nagar, Chennai</p>
+    </div>
+    <div class="head-right">
+      <span class="who" id="who-chip" onclick="changeUser()"></span>
+      <div class="lang">
+        <button id="L-en" class="on" onclick="setLang('en')">EN</button>
+        <button id="L-ta" onclick="setLang('ta')">தமிழ்</button>
+      </div>
+    </div>
+  </div>
+  <nav class="top-tabs" id="top-tabs"></nav>
+</header>
+
+<main class="wrap">
+  <div id="boot" class="loading">Loading…</div>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="v-dashboard">
+    <div class="grid metrics" id="dash-metrics"></div>
+    <div class="two-col">
+      <div class="panel">
+        <h2 data-en="Loan &amp; cash" data-ta="கடன் & கையிருப்பு">Loan &amp; cash</h2>
+        <div id="loan-box"></div>
+      </div>
+      <div class="panel">
+        <h2 data-en="Dad's account" data-ta="அப்பா கணக்கு">Dad's account</h2>
+        <div id="dad-mini"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Recent entries" data-ta="சமீபத்திய பதிவுகள்">Recent entries</h2>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <!-- ADD / EDIT -->
+  <section class="view" id="v-add">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="exp-form-title" data-en="Add a purchase" data-ta="புதிய வாங்குதல்">Add a purchase</h2>
+        <span class="editbadge" id="exp-edit-badge" style="display:none" data-en="Editing" data-ta="திருத்துகிறது">Editing</span>
+      </div>
+      <div class="field">
+        <label data-en="Material" data-ta="பொருள்">Material</label>
+        <button type="button" class="picker-btn empty-sel" id="mat-btn" onclick="openPicker()">
+          <span id="mat-label" data-en="Tap to choose material" data-ta="பொருளை தேர்ந்தெடுக்கவும்">Tap to choose material</span>
+          <span style="color:var(--ink-faint)">›</span>
+        </button>
+      </div>
+      <div class="field">
+        <label data-en="Type / brand / grade (optional)" data-ta="வகை / பிராண்ட் / தரம் (விருப்பம்)">Type / brand / grade (optional)</label>
+        <input type="text" id="f-type" list="type-suggest" placeholder="">
+        <datalist id="type-suggest"></datalist>
+        <div class="hint" id="type-hint" data-en="Not sure? Leave blank or copy what's printed on the bill." data-ta="தெரியவில்லையா? காலியாக விடவும் அல்லது பில்லில் உள்ளதை எழுதவும்.">Not sure? Leave blank or copy what's printed on the bill.</div>
+      </div>
+      <div class="fgrid fgqty">
+        <div class="field">
+          <label data-en="Quantity" data-ta="அளவு">Quantity</label>
+          <input type="number" inputmode="decimal" id="f-qty" placeholder="0" oninput="updateRate()">
+        </div>
+        <div class="field">
+          <label data-en="Unit" data-ta="அலகு">Unit</label>
+          <input type="text" id="f-unit" placeholder="bag / kg / nos">
+        </div>
+        <div class="field">
+          <label data-en="Total amount (₹)" data-ta="மொத்த தொகை (₹)">Total amount (₹)</label>
+          <input type="number" inputmode="numeric" id="f-amount" placeholder="0" oninput="updateRate()">
+        </div>
+      </div>
+      <div class="hint" id="rate-hint" style="margin-top:-6px;margin-bottom:14px;display:none"></div>
+      <div class="fgrid fg2">
+        <div class="field">
+          <label data-en="Floor / area" data-ta="மாடி / பகுதி">Floor / area</label>
+          <select id="f-floor"></select>
+        </div>
+        <div class="field">
+          <label data-en="Date" data-ta="தேதி">Date</label>
+          <input type="date" id="f-date">
+        </div>
+      </div>
+      <div class="field">
+        <label data-en="Who paid?" data-ta="யார் பணம் கொடுத்தது?">Who paid?</label>
+        <div id="payer-bal" class="hint" style="margin:-2px 0 8px;display:none"></div>
+        <div class="seg" id="payer-seg"></div>
+      </div>
+      <div class="fgrid fg2">
+        <div class="field">
+          <label data-en="Shop / vendor" data-ta="கடை பெயர்">Shop / vendor</label>
+          <input type="text" id="f-vendor" placeholder="">
+        </div>
+        <div class="field">
+          <label data-en="Bill no. (optional)" data-ta="பில் எண் (விருப்பம்)">Bill no. (optional)</label>
+          <input type="text" id="f-bill" placeholder="">
+        </div>
+      </div>
+      <div class="field">
+        <label data-en="Notes (optional)" data-ta="குறிப்பு (விருப்பம்)">Notes (optional)</label>
+        <input type="text" id="f-notes" placeholder="">
+      </div>
+      <div class="field">
+        <label data-en="Receipt photo (optional)" data-ta="ரசீது புகைப்படம் (விருப்பம்)">Receipt photo (optional)</label>
+        <div class="photo-row">
+          <input type="file" accept="image/*" id="f-photo" style="flex:1" onchange="onPhoto(event)">
+          <img id="photo-thumb" class="photo-thumb" alt="receipt">
+        </div>
+        <div class="hint" id="photo-hint"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="save-exp" onclick="saveExpense()" data-en="Save purchase" data-ta="சேமி">Save purchase</button>
+        <button class="btn btn-ghost" id="cancel-exp" onclick="cancelEditExpense()" style="display:none" data-en="Cancel edit" data-ta="ரத்து">Cancel edit</button>
+        <span class="msg" id="exp-msg"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="tr-form-title" data-en="Advance given to Dad" data-ta="அப்பாவுக்கு முன்பணம்">Advance given to Dad</h2>
+        <span class="editbadge" id="tr-edit-badge" style="display:none" data-en="Editing" data-ta="திருத்துகிறது">Editing</span>
+      </div>
+      <div class="info" data-en="Use this ONLY when you hand Dad money (cash / UPI / bank) for him to buy materials — not for a purchase itself. It tracks how much of your money is currently with Dad." data-ta="பொருட்கள் வாங்க அப்பாவுக்கு பணம் (பணம்/UPI/வங்கி) கொடுக்கும்போது மட்டும் இதை பயன்படுத்தவும் — வாங்குதலுக்கு அல்ல. அப்பாவிடம் எவ்வளவு பணம் உள்ளது என்பதை இது கணக்கிடும்.">Use this ONLY when you hand Dad money (cash / UPI / bank) for him to buy materials — not for a purchase itself. It tracks how much of your money is currently with Dad.</div>
+      <div class="fgrid fg3">
+        <div class="field"><label data-en="Amount (₹)" data-ta="தொகை (₹)">Amount (₹)</label><input type="number" inputmode="numeric" id="t-amount" placeholder="0"></div>
+        <div class="field"><label data-en="Method" data-ta="முறை">Method</label><select id="t-method"></select></div>
+        <div class="field"><label data-en="Date" data-ta="தேதி">Date</label><input type="date" id="t-date"></div>
+      </div>
+      <div class="field"><label data-en="Reference / note" data-ta="குறிப்பு">Reference / note</label><input type="text" id="t-note" placeholder=""></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="save-tr" onclick="saveTransfer()" data-en="Record advance" data-ta="பதிவு செய்">Record advance</button>
+        <button class="btn btn-ghost" id="cancel-tr" onclick="cancelEditTransfer()" style="display:none" data-en="Cancel edit" data-ta="ரத்து">Cancel edit</button>
+        <span class="msg" id="tr-msg"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="ln-form-title" data-en="Record a bank loan release" data-ta="வங்கி கடன் வெளியீடு">Record a bank loan release</h2>
+        <span class="editbadge" id="ln-edit-badge" style="display:none" data-en="Editing" data-ta="திருத்துகிறது">Editing</span>
+      </div>
+      <div class="info" data-en="Each time the bank releases part of your ₹90L loan, record it here. Enter the gross amount and any fee/charges deducted — the net you actually received is worked out for you." data-ta="வங்கி உங்கள் ₹90L கடனின் ஒரு பகுதியை வெளியிடும் ஒவ்வொரு முறையும் இங்கே பதிவு செய்யவும். மொத்த தொகை மற்றும் கழிக்கப்பட்ட கட்டணத்தை உள்ளிடவும் — நிகர தொகை தானாகவே கணக்கிடப்படும்.">Each time the bank releases part of your ₹90L loan, record it here. Enter the gross amount and any fee/charges deducted — the net you actually received is worked out for you.</div>
+      <div class="fgrid fg3">
+        <div class="field"><label data-en="Gross released (₹)" data-ta="மொத்த தொகை (₹)">Gross released (₹)</label><input type="number" inputmode="numeric" id="l-gross" placeholder="0" oninput="updateNet()"></div>
+        <div class="field"><label data-en="Fees / charges (₹)" data-ta="கட்டணம் (₹)">Fees / charges (₹)</label><input type="number" inputmode="numeric" id="l-fee" placeholder="0" oninput="updateNet()"></div>
+        <div class="field"><label data-en="Date" data-ta="தேதி">Date</label><input type="date" id="l-date"></div>
+      </div>
+      <div class="hint" id="net-hint" style="margin-top:-6px;margin-bottom:14px;display:none"></div>
+      <div class="field"><label data-en="Note (optional)" data-ta="குறிப்பு (விருப்பம்)">Note (optional)</label><input type="text" id="l-note" placeholder=""></div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="save-ln" onclick="saveDisbursement()" data-en="Record release" data-ta="பதிவு செய்">Record release</button>
+        <button class="btn btn-ghost" id="cancel-ln" onclick="cancelEditDisbursement()" style="display:none" data-en="Cancel edit" data-ta="ரத்து">Cancel edit</button>
+        <span class="msg" id="ln-msg"></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="o-form-title" data-en="Other payment (builder, fees, approvals…)" data-ta="பிற செலவு (பில்டர், கட்டணம்…)">Other payment (builder, fees, approvals…)</h2>
+        <span class="editbadge" id="o-edit-badge" style="display:none" data-en="Editing" data-ta="திருத்துகிறது">Editing</span>
+      </div>
+      <div class="info" data-en="For anything that isn't a material — builder / labour payments, loan &amp; documentation fees, registration, approvals, professional fees, connections, and so on." data-ta="பொருள் அல்லாத எதற்கும் — பில்டர்/கூலி, கடன் & ஆவணக் கட்டணம், பதிவு, அனுமதி, தொழில்முறை கட்டணம், இணைப்புகள் போன்றவை.">For anything that isn't a material — builder / labour payments, loan &amp; documentation fees, registration, approvals, professional fees, connections, and so on.</div>
+      <div class="fgrid fg2">
+        <div class="field"><label data-en="Category" data-ta="வகை">Category</label><select id="o-cat"></select></div>
+        <div class="field"><label data-en="Paid to / payee" data-ta="யாருக்கு">Paid to / payee</label><input type="text" id="o-payee" placeholder=""></div>
+      </div>
+      <div class="fgrid fg3">
+        <div class="field"><label data-en="Amount (₹)" data-ta="தொகை (₹)">Amount (₹)</label><input type="number" inputmode="numeric" id="o-amount" placeholder="0"></div>
+        <div class="field"><label data-en="Paid from" data-ta="எந்த பணம்">Paid from</label><select id="o-from"></select></div>
+        <div class="field"><label data-en="Date" data-ta="தேதி">Date</label><input type="date" id="o-date"></div>
+      </div>
+      <div class="field"><label data-en="Who paid?" data-ta="யார் கொடுத்தது?">Who paid?</label><select id="o-payer"></select></div>
+      <div class="fgrid fg2">
+        <div class="field"><label data-en="Bill no. (optional)" data-ta="பில் எண் (விருப்பம்)">Bill no. (optional)</label><input type="text" id="o-bill" placeholder=""></div>
+        <div class="field"><label data-en="Note (optional)" data-ta="குறிப்பு (விருப்பம்)">Note (optional)</label><input type="text" id="o-note" placeholder=""></div>
+      </div>
+      <div class="field">
+        <label data-en="Receipt photo (optional)" data-ta="ரசீது புகைப்படம் (விருப்பம்)">Receipt photo (optional)</label>
+        <div class="photo-row"><input type="file" accept="image/*" id="o-photo" style="flex:1" onchange="onPhotoOther(event)"><img id="o-photo-thumb" class="photo-thumb" alt="receipt"></div>
+        <div class="hint" id="o-photo-hint"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" id="save-o" onclick="saveOther()" data-en="Save payment" data-ta="சேமி">Save payment</button>
+        <button class="btn btn-ghost" id="cancel-o" onclick="cancelEditOther()" style="display:none" data-en="Cancel edit" data-ta="ரத்து">Cancel edit</button>
+        <span class="msg" id="o-msg"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEDGER -->
+  <section class="view" id="v-ledger">
+    <div class="lang" style="display:flex;margin-bottom:12px;width:100%">
+      <button id="lv-mat" class="on" style="flex:1" onclick="setLedgerView('materials')" data-en="Materials" data-ta="பொருட்கள்">Materials</button>
+      <button id="lv-oth" style="flex:1" onclick="setLedgerView('other')" data-en="Other payments" data-ta="பிற செலவுகள்">Other payments</button>
+    </div>
+    <div class="panel">
+      <div class="fgrid fg3" style="margin-bottom:0">
+        <div><select id="fil-floor" onchange="renderLedger()"></select></div>
+        <div><select id="fil-payer" onchange="renderLedger()"></select></div>
+        <div><input type="text" id="fil-q" placeholder="Search…" oninput="renderLedger()"></div>
+      </div>
+    </div>
+    <div id="ledger-out"></div>
+    <p style="text-align:right;font-size:13px;color:var(--ink-soft);margin-top:8px" id="ledger-total"></p>
+  </section>
+
+  <!-- DAD -->
+  <section class="view" id="v-dad">
+    <div class="info" data-en="“Advance given” is money you hand Dad up front. “Balance with Dad” is what's left of it. “To reimburse” is money Dad spent from his own pocket that you still owe him." data-ta="“முன்பணம்” என்பது நீங்கள் அப்பாவுக்கு முன்கூட்டியே கொடுத்த பணம். “மீதி” என்பது மிச்சம். “திருப்பித் தர” என்பது அப்பா சொந்த பணத்தில் செலவழித்தது.">“Advance given” is money you hand Dad up front. “Balance with Dad” is what's left of it. “To reimburse” is money Dad spent from his own pocket that you still owe him.</div>
+    <div class="grid metrics" id="dad-metrics"></div>
+    <div class="panel">
+      <h2 data-en="Advances given to Dad" data-ta="அப்பாவுக்கு கொடுத்த முன்பணம்">Advances given to Dad</h2>
+      <div id="dad-transfers"></div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Purchases by Dad" data-ta="அப்பா வாங்கியவை">Purchases by Dad</h2>
+      <div id="dad-purchases"></div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section class="view" id="v-summary">
+    <div class="panel">
+      <div class="panel-head">
+        <h2 data-en="Monthly spend" data-ta="மாத செலவு">Monthly spend</h2>
+      </div>
+      <div class="chart" id="month-chart"></div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Material quantities" data-ta="பொருட்களின் அளவு">Material quantities</h2>
+      <div id="mat-qty"></div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Spend by category" data-ta="வகை வாரியாக செலவு">Spend by category</h2>
+      <div id="sum-cat"></div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Spend by floor" data-ta="மாடி வாரியாக செலவு">Spend by floor</h2>
+      <div id="sum-floor"></div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Other payments by type" data-ta="பிற செலவுகள் வகை வாரியாக">Other payments by type</h2>
+      <div id="sum-other"></div>
+    </div>
+    <div class="panel">
+      <h2 data-en="Export / backup" data-ta="ஏற்றுமதி / காப்பு">Export / backup</h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sm" onclick="exportCSV('expenses')" data-en="Export purchases (CSV)" data-ta="வாங்குதல் (CSV)">Export purchases (CSV)</button>
+        <button class="btn btn-sm" onclick="exportCSV('other')" data-en="Export other payments (CSV)" data-ta="பிற செலவுகள் (CSV)">Export other payments (CSV)</button>
+        <button class="btn btn-sm" onclick="exportCSV('transfers')" data-en="Export advances (CSV)" data-ta="முன்பணம் (CSV)">Export advances (CSV)</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" onclick="newExpense()" aria-label="Add">+</button>
+<nav class="botnav" id="botnav"></nav>
+
+<div class="sheet" id="picker">
+  <div class="sheet-bg" onclick="closePicker()"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <strong data-en="Choose material" data-ta="பொருளை தேர்ந்தெடுக்கவும்">Choose material</strong>
+      <input type="text" id="pick-search" placeholder="Search…" oninput="renderPicker()">
+    </div>
+    <div class="sheet-body" id="pick-body"></div>
+  </div>
+</div>
+
+<div class="sheet" id="idsheet">
+  <div class="sheet-bg" onclick="closeId()"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head"><strong data-en="Names (optional)" data-ta="பெயர்கள் (விருப்பம்)">Names (optional)</strong></div>
+    <div class="sheet-body" style="padding:16px 16px 22px">
+      <p style="font-size:13px;color:var(--ink-soft);margin-bottom:14px" data-en="Only you track this. Names just make the labels read nicely — leave blank to use “I” and “Dad”." data-ta="நீங்கள் மட்டுமே பதிவு செய்கிறீர்கள். பெயர்கள் லேபிள்களை தெளிவாக்கும் — காலியாக விட்டால் “நான்”, “அப்பா” பயன்படும்.">Only you track this. Names just make the labels read nicely — leave blank to use “I” and “Dad”.</p>
+      <div class="field"><label data-en="Your name" data-ta="உங்கள் பெயர்">Your name</label><input type="text" id="id-owner" placeholder="e.g. Ismail"></div>
+      <div class="field"><label data-en="Dad's name" data-ta="அப்பா பெயர்">Dad's name</label><input type="text" id="id-dad" placeholder="e.g. Abdullah"></div>
+      <button class="btn btn-block" style="margin-bottom:10px" onclick="manageOpen()" data-en="Manage categories, materials, floors…" data-ta="வகைகள், பொருட்கள், மாடிகள் நிர்வகி…">Manage categories, materials, floors…</button>
+      <button class="btn btn-primary btn-block" onclick="saveId()" data-en="Save" data-ta="சேமி">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="manage">
+  <div class="sheet-bg" onclick="manageClose()"></div>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <strong data-en="Manage lists" data-ta="பட்டியல்களை நிர்வகி">Manage lists</strong>
+      <div class="pills" id="manage-kinds" style="margin-top:10px"></div>
+    </div>
+    <div class="sheet-body" id="manage-body"></div>
+  </div>
+</div>
+
+<script>
+/* ============ DATA LAYER ============ */
+var LIVE = (typeof google !== 'undefined' && google.script && google.script.run);
+function call(fn,arg){ return new Promise(function(res,rej){ google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](arg); }); }
+var Backend = {
+  getAll:    function(){ return LIVE ? call('getAllData') : Promise.resolve(demoGet()); },
+  addExpense:function(p){ return LIVE ? call('addExpense',p)    : (demoAdd('exp',p),Promise.resolve({ok:1})); },
+  updateExpense:function(p){ return LIVE ? call('updateExpense',p): (demoUpd('exp',p),Promise.resolve({ok:1})); },
+  addTransfer:function(p){ return LIVE ? call('addTransfer',p)   : (demoAdd('tr',p),Promise.resolve({ok:1})); },
+  updateTransfer:function(p){ return LIVE ? call('updateTransfer',p):(demoUpd('tr',p),Promise.resolve({ok:1})); },
+  addDisbursement:function(p){ return LIVE ? call('addDisbursement',p):(demoAdd('loan',p),Promise.resolve({ok:1})); },
+  updateDisbursement:function(p){ return LIVE ? call('updateDisbursement',p):(demoUpd('loan',p),Promise.resolve({ok:1})); },
+  addOther:function(p){ return LIVE ? call('addOther',p):(demoAdd('other',p),Promise.resolve({ok:1})); },
+  updateOther:function(p){ return LIVE ? call('updateOther',p):(demoUpd('other',p),Promise.resolve({ok:1})); },
+  addListItem:function(p){ return LIVE ? call('addListItem',p):(demoAdd('list',p),Promise.resolve({ok:1})); },
+  renameListValue:function(p){ return LIVE ? call('renameListValue',p):(demoRename(p),Promise.resolve({ok:1})); },
+  del:       function(tab,id){ return LIVE ? call('deleteRow',tab) /*see below*/ : (demoDel(tab,id),Promise.resolve({ok:1})); },
+  uploadReceipt:function(p){ return LIVE ? call('uploadReceipt',p): Promise.resolve({ok:1,url:p.__dataUrl}); }
+};
+/* deleteRow needs two args; handle separately */
+Backend.del = function(tab,id){
+  if(LIVE){ return new Promise(function(res,rej){ google.script.run.withSuccessHandler(res).withFailureHandler(rej).deleteRow(tab,id); }); }
+  demoDel(tab,id); return Promise.resolve({ok:1});
+};
+
+var LOAN = 9000000;
+function demoGet(){
+  var ex=JSON.parse(localStorage.getItem('demo-exp')||'[]');
+  var tr=JSON.parse(localStorage.getItem('demo-tr')||'[]');
+  var ld=JSON.parse(localStorage.getItem('demo-loan')||'[]');
+  var ot=JSON.parse(localStorage.getItem('demo-other')||'[]');
+  var ls=JSON.parse(localStorage.getItem('demo-list')||'[]');
+  return {loan:LOAN, expenses:ex, transfers:tr, disbursements:ld, other:ot, lists:ls};
+}
+function keyFor(t){ return t==='exp'?'demo-exp':t==='loan'?'demo-loan':t==='other'?'demo-other':t==='list'?'demo-list':'demo-tr'; }
+function demoAdd(t,p){ var k=keyFor(t); var d=JSON.parse(localStorage.getItem(k)||'[]'); p.ID=(t==='exp'?'E':t==='loan'?'L':t==='other'?'O':t==='list'?'X':'T')+Date.now(); if(t==='loan') p.net=(Number(p.gross)||0)-(Number(p.fee)||0); normRow(p); d.push(p); localStorage.setItem(k,JSON.stringify(d)); }
+function demoUpd(t,p){ var k=keyFor(t); var d=JSON.parse(localStorage.getItem(k)||'[]'); for(var i=0;i<d.length;i++){ if(d[i].ID===p.id){ var merged=Object.assign({},d[i]); applyPayload(merged,p); d[i]=merged; } } localStorage.setItem(k,JSON.stringify(d)); }
+function demoDel(tab,id){ var k=tab==='Expenses'?'demo-exp':tab==='Loan'?'demo-loan':tab==='Other'?'demo-other':tab==='Lists'?'demo-list':'demo-tr'; var d=JSON.parse(localStorage.getItem(k)||'[]').filter(function(r){return r.ID!==id}); localStorage.setItem(k,JSON.stringify(d)); }
+function applyPayload(row,p){ var m={date:'Date',floor:'Floor',category:'Category',material:'Material',type:'Type',quantity:'Quantity',unit:'Unit',rate:'Rate',paidBy:'PaidBy',amount:'Amount',vendor:'Vendor',bill:'Bill',notes:'Notes',receiptUrl:'ReceiptURL',loggedBy:'LoggedBy',method:'Method',note:'Note',gross:'Gross',fee:'Fee',net:'Net',payee:'Payee',paidFrom:'PaidFrom',kind:'Kind',value:'Value',extra:'Extra',hidden:'Hidden'}; for(var k in m){ if(p[k]!==undefined) row[m[k]]=p[k]; } }
+function normRow(p){ var row={ID:p.ID}; applyPayload(row,p); for(var k in row) p[row[k]]; Object.assign(p,row); }
+function demoRename(p){
+  var fm={otherCat:{k:'demo-other',f:'Category'},floor:{k:'demo-exp',f:'Floor'},method:{k:'demo-tr',f:'Method'},material:{k:'demo-exp',f:'Material'}}[p.kind];
+  if(fm){ var arr=JSON.parse(localStorage.getItem(fm.k)||'[]'); arr.forEach(function(r){ if(String(r[fm.f])===String(p.oldValue)) r[fm.f]=p.newValue; }); localStorage.setItem(fm.k,JSON.stringify(arr)); }
+  var lists=JSON.parse(localStorage.getItem('demo-list')||'[]'), found=null;
+  for(var i=0;i<lists.length;i++){ if(lists[i].Kind===p.kind && String(lists[i].Value)===String(p.oldValue) && !(lists[i].Hidden===true||lists[i].Hidden==='TRUE'||lists[i].Hidden==='true')){ found=lists[i]; break; } }
+  if(found){ found.Value=p.newValue; if(p.kind==='material'&&p.extra) found.Extra=p.extra; }
+  else { lists.push({ID:'X'+Date.now(),Kind:p.kind,Value:p.oldValue,Extra:'',Hidden:true}); lists.push({ID:'X'+(Date.now()+1),Kind:p.kind,Value:p.newValue,Extra:p.extra||'',Hidden:false}); }
+  localStorage.setItem('demo-list',JSON.stringify(lists));
+}
+function loadSample(){
+  var t=new Date(); var d=function(o){var x=new Date(t);x.setDate(x.getDate()-o);return x.toISOString().slice(0,10);};
+  localStorage.setItem('demo-exp',JSON.stringify([
+    {ID:'E1',Date:d(40),Floor:'Ground floor',Category:'Foundation/Structure',Material:'TMT steel bars 12mm',Type:'TATA Tiscon Fe500D',Quantity:1000,Unit:'kg',Rate:70,PaidBy:'dad-advance',Amount:70000,Vendor:'Sri Murugan Steels',Bill:'INV-001',Notes:'',ReceiptURL:'',LoggedBy:'Dad'},
+    {ID:'E2',Date:d(35),Floor:'Ground floor',Category:'Foundation/Structure',Material:'Cement (OPC 53 grade)',Type:'UltraTech OPC 53',Quantity:200,Unit:'bag',Rate:395,PaidBy:'me-direct',Amount:79000,Vendor:'ACC Depot',Bill:'INV-002',Notes:'',ReceiptURL:'',LoggedBy:'You'},
+    {ID:'E3',Date:d(20),Floor:'1st floor',Category:'Bricks & blocks',Material:'Red clay bricks',Type:'Wire-cut',Quantity:6000,Unit:'nos',Rate:9,PaidBy:'dad-own',Amount:54000,Vendor:'Chennai Brick Works',Bill:'INV-010',Notes:'',ReceiptURL:'',LoggedBy:'Dad'},
+    {ID:'E4',Date:d(8),Floor:'Ground floor',Category:'Sand & aggregate',Material:'M-Sand',Type:'',Quantity:3,Unit:'load',Rate:14000,PaidBy:'me-direct',Amount:42000,Vendor:'Rajan Builders',Bill:'',Notes:'',ReceiptURL:'',LoggedBy:'You'}
+  ]));
+  localStorage.setItem('demo-tr',JSON.stringify([
+    {ID:'T1',Date:d(42),Amount:200000,Method:'Bank transfer',Note:'Foundation advance',LoggedBy:'You'}
+  ]));
+  reload();
+}
+function clearAllDemo(){ if(confirm('Clear all sample/local data?')){ localStorage.removeItem('demo-exp'); localStorage.removeItem('demo-tr'); reload(); } }
+
+/* ============ CATALOG ============ */
+var PHASES=[
+  {k:'found',en:'Foundation & structure',ta:'அஸ்திவாரம் & கட்டமைப்பு'},
+  {k:'masonry',en:'Masonry & blockwork',ta:'கொத்து வேலை'},
+  {k:'plaster',en:'Plastering & finishing',ta:'பூச்சு வேலை'},
+  {k:'waterproof',en:'Waterproofing',ta:'நீர்ப்புகா வேலை'},
+  {k:'plumb',en:'Plumbing',ta:'குழாய் அமைப்பு'},
+  {k:'sanitary',en:'Sanitary ware',ta:'சுகாதார பொருட்கள்'},
+  {k:'elec',en:'Electrical',ta:'மின் வேலை'},
+  {k:'doors',en:'Doors, windows & wood',ta:'கதவு, ஜன்னல் & மரம்'},
+  {k:'floor',en:'Flooring & tiling',ta:'தரை & ஓடு வேலை'},
+  {k:'roof',en:'Roofing',ta:'கூரை வேலை'},
+  {k:'paint',en:'Painting',ta:'வண்ணம் பூசுதல்'},
+  {k:'kitchen',en:'Kitchen',ta:'சமையலறை'},
+  {k:'misc',en:'Tools & consumables',ta:'கருவிகள் & பிற'},
+  {k:'custom',en:'My items',ta:'எனது பொருட்கள்'}
+];
+var CAT={found:'Foundation/Structure',masonry:'Bricks & blocks',plaster:'Plastering',waterproof:'Waterproofing',plumb:'Plumbing',sanitary:'Sanitary',elec:'Electrical',doors:'Doors & windows',floor:'Tiles & flooring',roof:'Roofing',paint:'Paint & finishing',kitchen:'Kitchen',misc:'Other materials',custom:'Other materials'};
+var M=[
+ {p:'found',en:'Cement (OPC 53 grade)',ta:'சிமெண்ட் (OPC 53)',u:'bag'},
+ {p:'found',en:'Cement (PPC)',ta:'சிமெண்ட் (PPC)',u:'bag'},
+ {p:'found',en:'Cement (general)',ta:'சிமெண்ட்',u:'bag'},
+ {p:'found',en:'TMT steel bars 8mm',ta:'டிஎம்டி கம்பி 8mm',u:'kg'},
+ {p:'found',en:'TMT steel bars 10mm',ta:'டிஎம்டி கம்பி 10mm',u:'kg'},
+ {p:'found',en:'TMT steel bars 12mm',ta:'டிஎம்டி கம்பி 12mm',u:'kg'},
+ {p:'found',en:'TMT steel bars 16mm',ta:'டிஎம்டி கம்பி 16mm',u:'kg'},
+ {p:'found',en:'TMT steel bars 20mm',ta:'டிஎம்டி கம்பி 20mm',u:'kg'},
+ {p:'found',en:'TMT steel bars 25mm',ta:'டிஎம்டி கம்பி 25mm',u:'kg'},
+ {p:'found',en:'Binding wire',ta:'கட்டு கம்பி',u:'kg'},
+ {p:'found',en:'River sand',ta:'ஆற்று மணல்',u:'load'},
+ {p:'found',en:'M-Sand',ta:'எம்-மணல்',u:'load'},
+ {p:'found',en:'Aggregate / Jelly 20mm',ta:'ஜல்லி 20mm',u:'load'},
+ {p:'found',en:'Aggregate / Jelly 40mm',ta:'ஜல்லி 40mm',u:'load'},
+ {p:'found',en:'Gravel / rubble',ta:'சரளை கல்',u:'load'},
+ {p:'found',en:'Ready-mix concrete',ta:'ரெடிமிக்ஸ் கான்கிரீட்',u:'cu.m'},
+ {p:'found',en:'Cover blocks',ta:'கவர் பிளாக்',u:'nos'},
+ {p:'found',en:'Anti-termite chemical',ta:'கரையான் மருந்து',u:'litre'},
+ {p:'found',en:'Soling stone',ta:'சாலிங் கல்',u:'load'},
+ {p:'masonry',en:'Red clay bricks',ta:'சிவப்பு செங்கல்',u:'nos'},
+ {p:'masonry',en:'Fly ash bricks',ta:'ஃப்ளை ஆஷ் செங்கல்',u:'nos'},
+ {p:'masonry',en:'Solid concrete blocks',ta:'சாலிட் கான்கிரீட் கட்டி',u:'nos'},
+ {p:'masonry',en:'Hollow blocks',ta:'ஹாலோ பிளாக்',u:'nos'},
+ {p:'masonry',en:'AAC blocks',ta:'AAC பிளாக்',u:'nos'},
+ {p:'masonry',en:'Lime',ta:'சுண்ணாம்பு',u:'bag'},
+ {p:'plaster',en:'Plastering sand',ta:'பூச்சு மணல்',u:'load'},
+ {p:'plaster',en:'Wall putty',ta:'வால் புட்டி',u:'bag'},
+ {p:'plaster',en:'Gypsum plaster',ta:'ஜிப்சம் பிளாஸ்டர்',u:'bag'},
+ {p:'plaster',en:'White cement',ta:'வெள்ளை சிமெண்ட்',u:'kg'},
+ {p:'plaster',en:'Plaster of Paris',ta:'பிஓபி',u:'bag'},
+ {p:'waterproof',en:'Waterproofing compound',ta:'நீர்ப்புகா கலவை',u:'litre'},
+ {p:'waterproof',en:'Crystalline waterproofing',ta:'கிரிஸ்டலைன் வாட்டர்ப்ரூஃபிங்',u:'kg'},
+ {p:'waterproof',en:'Bituminous membrane',ta:'பிட்மென் மென்படலம்',u:'roll'},
+ {p:'waterproof',en:'Curing compound',ta:'க்யூரிங் கலவை',u:'litre'},
+ {p:'plumb',en:'PVC pipes',ta:'பிவிசி குழாய்',u:'length'},
+ {p:'plumb',en:'CPVC pipes',ta:'சிபிவிசி குழாய்',u:'length'},
+ {p:'plumb',en:'UPVC drainage pipes',ta:'யுபிவிசி குழாய்',u:'length'},
+ {p:'plumb',en:'GI pipes',ta:'ஜிஐ குழாய்',u:'length'},
+ {p:'plumb',en:'Pipe fittings',ta:'குழாய் இணைப்புகள்',u:'nos'},
+ {p:'plumb',en:'Solvent cement / gum',ta:'குழாய் பசை',u:'tin'},
+ {p:'plumb',en:'Valves',ta:'வால்வு',u:'nos'},
+ {p:'plumb',en:'Overhead water tank',ta:'மேல்நிலை தண்ணீர் தொட்டி',u:'nos'},
+ {p:'plumb',en:'Sump',ta:'சம்ப் தொட்டி',u:'nos'},
+ {p:'plumb',en:'Water pump / motor',ta:'மோட்டார் பம்ப்',u:'nos'},
+ {p:'plumb',en:'Bib taps / cocks',ta:'குழாய் டாப்',u:'nos'},
+ {p:'sanitary',en:'Water closet (toilet)',ta:'கழிப்பறை',u:'nos'},
+ {p:'sanitary',en:'Wash basin',ta:'வாஷ் பேசின்',u:'nos'},
+ {p:'sanitary',en:'Cistern / flush tank',ta:'ஃபிளஷ் தொட்டி',u:'nos'},
+ {p:'sanitary',en:'Health faucet',ta:'ஹெல்த் ஃபாசெட்',u:'nos'},
+ {p:'sanitary',en:'Shower set',ta:'ஷவர் செட்',u:'nos'},
+ {p:'sanitary',en:'Mixer tap',ta:'மிக்சர் டாப்',u:'nos'},
+ {p:'sanitary',en:'Floor trap',ta:'ஃப்ளோர் டிராப்',u:'nos'},
+ {p:'elec',en:'Copper wires',ta:'காப்பர் மின் கம்பி',u:'coil'},
+ {p:'elec',en:'Conduit pipes',ta:'கான்டியூட் குழாய்',u:'length'},
+ {p:'elec',en:'Junction boxes',ta:'ஜங்ஷன் பாக்ஸ்',u:'nos'},
+ {p:'elec',en:'Modular switches',ta:'மாடியூலர் சுவிட்ச்',u:'nos'},
+ {p:'elec',en:'Sockets',ta:'சாக்கெட்',u:'nos'},
+ {p:'elec',en:'Switch boards',ta:'சுவிட்ச் போர்டு',u:'nos'},
+ {p:'elec',en:'MCB / DB box',ta:'MCB / டிபி பாக்ஸ்',u:'nos'},
+ {p:'elec',en:'Main switch / meter board',ta:'மெயின் சுவிட்ச்',u:'nos'},
+ {p:'elec',en:'LED lights',ta:'LED விளக்கு',u:'nos'},
+ {p:'elec',en:'Fan hooks',ta:'ஃபேன் ஹூக்',u:'nos'},
+ {p:'elec',en:'Earthing materials',ta:'எர்த்திங் பொருட்கள்',u:'set'},
+ {p:'elec',en:'Insulation tape',ta:'இன்சுலேஷன் டேப்',u:'nos'},
+ {p:'doors',en:'Main door (teak)',ta:'முக்கிய கதவு (தேக்கு)',u:'nos'},
+ {p:'doors',en:'Door frames',ta:'கதவு சட்டம்',u:'nos'},
+ {p:'doors',en:'Flush doors',ta:'ஃப்ளஷ் கதவு',u:'nos'},
+ {p:'doors',en:'UPVC windows',ta:'யுபிவிசி ஜன்னல்',u:'sq ft'},
+ {p:'doors',en:'Aluminium windows',ta:'அலுமினியம் ஜன்னல்',u:'sq ft'},
+ {p:'doors',en:'Window frames',ta:'ஜன்னல் சட்டம்',u:'nos'},
+ {p:'doors',en:'Glass',ta:'கண்ணாடி',u:'sq ft'},
+ {p:'doors',en:'Safety grills',ta:'கிரில்',u:'sq ft'},
+ {p:'doors',en:'Door hardware',ta:'கதவு பொருட்கள்',u:'set'},
+ {p:'doors',en:'Plywood',ta:'பிளைவுட்',u:'sheet'},
+ {p:'doors',en:'Hardwood / timber',ta:'மரம்',u:'cu.ft'},
+ {p:'floor',en:'Vitrified tiles',ta:'விட்ரிஃபைடு டைல்ஸ்',u:'sq ft'},
+ {p:'floor',en:'Ceramic tiles',ta:'செராமிக் டைல்ஸ்',u:'sq ft'},
+ {p:'floor',en:'Granite',ta:'கிரானைட்',u:'sq ft'},
+ {p:'floor',en:'Marble',ta:'மார்பிள்',u:'sq ft'},
+ {p:'floor',en:'Tile adhesive',ta:'டைல் ஒட்டும் கலவை',u:'bag'},
+ {p:'floor',en:'Grout',ta:'க்ரவுட்',u:'kg'},
+ {p:'floor',en:'Skirting',ta:'ஸ்கர்ட்டிங்',u:'length'},
+ {p:'roof',en:'Weathering course',ta:'வெதரிங் கோர்ஸ்',u:'sq ft'},
+ {p:'roof',en:'Mangalore clay tiles',ta:'மங்களூர் ஓடு',u:'nos'},
+ {p:'roof',en:'GI roofing sheets',ta:'ஜிஐ ரூஃபிங் ஷீட்',u:'sheet'},
+ {p:'roof',en:'Polycarbonate sheets',ta:'பாலிகார்பனேட் ஷீட்',u:'sheet'},
+ {p:'paint',en:'Primer',ta:'ப்ரைமர்',u:'litre'},
+ {p:'paint',en:'Interior emulsion',ta:'உள் எமல்ஷன்',u:'litre'},
+ {p:'paint',en:'Exterior paint',ta:'வெளிப்புற வண்ணம்',u:'litre'},
+ {p:'paint',en:'Enamel paint',ta:'எனாமல் வண்ணம்',u:'litre'},
+ {p:'paint',en:'Distemper',ta:'டிஸ்டெம்பர்',u:'kg'},
+ {p:'paint',en:'Texture paint',ta:'டெக்ஸ்சர் பெயிண்ட்',u:'sq ft'},
+ {p:'paint',en:'Wood polish',ta:'மர பாலிஷ்',u:'litre'},
+ {p:'paint',en:'Brushes / rollers',ta:'பிரஷ் / ரோலர்',u:'nos'},
+ {p:'paint',en:'Thinner',ta:'தின்னர்',u:'litre'},
+ {p:'kitchen',en:'Kitchen sink (SS)',ta:'சமையலறை சிங்க்',u:'nos'},
+ {p:'kitchen',en:'Granite counter top',ta:'கிரானைட் கவுண்டர்',u:'sq ft'},
+ {p:'kitchen',en:'Modular kitchen',ta:'மாடியூலர் கிச்சன்',u:'job'},
+ {p:'misc',en:'Centering plywood',ta:'சென்டரிங் பிளைவுட்',u:'sheet'},
+ {p:'misc',en:'Scaffolding pipes',ta:'ஸ்காஃபோல்டிங் பைப்',u:'nos'},
+ {p:'misc',en:'Wooden ballies',ta:'மர கம்பு',u:'nos'},
+ {p:'misc',en:'Nails',ta:'ஆணி',u:'kg'},
+ {p:'misc',en:'Screws / fasteners',ta:'ஸ்க்ரூ',u:'box'},
+ {p:'misc',en:'Adhesive (Fevicol)',ta:'பசை',u:'kg'},
+ {p:'misc',en:'Silicone sealant',ta:'சிலிகோன் சீலண்ட்',u:'tube'},
+ {p:'misc',en:'Tarpaulin',ta:'டார்பாலின்',u:'nos'},
+ {p:'misc',en:'Safety gear',ta:'பாதுகாப்பு உபகரணம்',u:'set'},
+ {p:'misc',en:'Transport / lorry',ta:'போக்குவரத்து',u:'trip'}
+];
+
+/* Brand / grade suggestions by material keyword */
+function suggestTypes(name){
+  var n=(name||'').toLowerCase();
+  if(n.indexOf('cement')>-1) return ['UltraTech','ACC','Ramco','Dalmia','Coromandel','Chettinad','Zuari','Penna','OPC 43 grade','OPC 53 grade','PPC','PSC'];
+  if(n.indexOf('tmt')>-1||n.indexOf('steel')>-1) return ['TATA Tiscon','JSW','SAIL','ARS','Agni','Kamachi','Fe500','Fe500D','Fe550','Fe550D'];
+  if(n.indexOf('brick')>-1) return ['Red clay','Fly ash','Wire-cut','Table-moulded'];
+  if(n.indexOf('block')>-1) return ['Solid','Hollow','AAC','4 inch','6 inch','8 inch'];
+  if(n.indexOf('tile')>-1) return ['Kajaria','Somany','Johnson','Nitco','600x600','800x800','2x2 ft','Matt','Glossy'];
+  if(n.indexOf('granite')>-1||n.indexOf('marble')>-1) return ['Black galaxy','Tan brown','Steel grey','Italian','Makrana'];
+  if(n.indexOf('paint')>-1||n.indexOf('emulsion')>-1||n.indexOf('enamel')>-1||n.indexOf('primer')>-1||n.indexOf('distemper')>-1) return ['Asian Paints','Berger','Nerolac','Dulux','Indigo'];
+  if(n.indexOf('pipe')>-1) return ['Finolex','Astral','Supreme','Ashirvad','Prince'];
+  if(n.indexOf('wire')>-1) return ['Finolex','Polycab','Havells','RR Kabel','V-Guard'];
+  if(n.indexOf('switch')>-1||n.indexOf('socket')>-1||n.indexOf('mcb')>-1) return ['Anchor','Legrand','GM','Havells','Schneider'];
+  if(n.indexOf('putty')>-1) return ['Birla White','JK','Asian Paints','Trimurti'];
+  if(n.indexOf('sand')>-1) return ['River sand','M-Sand','P-Sand'];
+  if(n.indexOf('waterproof')>-1) return ['Dr. Fixit','Fosroc','Sika','Asian Paints SmartCare'];
+  if(n.indexOf('plywood')>-1) return ['Century','Greenply','Marine grade','Commercial','BWP'];
+  if(n.indexOf('tank')>-1) return ['Sintex','Plasto','Penguin','500L','1000L','2000L'];
+  if(n.indexOf('door')>-1) return ['Teak','Sal wood','Honne','Flush','WPC'];
+  return [];
+}
+
+var FLOORS=[{v:'Ground floor',en:'Ground floor',ta:'தரைத் தளம்'},{v:'1st floor',en:'1st floor',ta:'முதல் மாடி'},{v:'2nd floor',en:'2nd floor',ta:'இரண்டாம் மாடி'},{v:'Common',en:'Common / all',ta:'பொது'},{v:'External',en:'External works',ta:'வெளிப்புற வேலை'},{v:'Other',en:'Other',ta:'மற்றவை'}];
+var PAYER_VALUES=['me-direct','dad-advance','dad-own','review'];
+function ownerName(){ return identity.owner||T('I','நான்'); }
+function helperName(){ return identity.dad||T('Dad','அப்பா'); }
+function payerChoices(){ var base=identity.role==='helper'?['dad-advance','dad-own','review']:['me-direct','dad-advance','dad-own']; if(payer&&base.indexOf(payer)<0) base=[payer].concat(base); return base; }
+function payerOption(v){
+  var owner=ownerName(), helper=helperName(), me=identity.role;
+  if(v==='me-direct') return me==='owner'
+    ? {s1:T('I paid the shop','நான் கடையில் செலுத்தினேன்'),s2:T('My money, directly','என் பணம், நேரடியாக'),cls:'t-direct'}
+    : {s1:owner+' '+T('paid','செலுத்தினார்'),s2:T('Directly','நேரடியாக'),cls:'t-direct'};
+  if(v==='dad-advance') return me==='helper'
+    ? {s1:T('I paid','நான் செலுத்தினேன்'),s2:T('From '+owner+"'s money",owner+' கொடுத்த பணத்தில்'),cls:'t-adv'}
+    : {s1:helper+' '+T('paid','செலுத்தினார்'),s2:T('From the advance I gave','நான் கொடுத்த முன்பணத்தில்'),cls:'t-adv'};
+  if(v==='dad-own') return me==='helper'
+    ? {s1:T('I paid','நான் செலுத்தினேன்'),s2:T('My own money','என் சொந்த பணம்'),cls:'t-reimb'}
+    : {s1:helper+' '+T('paid','செலுத்தினார்'),s2:T('Own money — to repay','சொந்த பணம் — திருப்பித் தர'),cls:'t-reimb'};
+  if(v==='me-to-dad') return {s1:T('Gave to '+helper,helper+'-க்கு கொடுத்தது'),s2:'',cls:'t-todad'};
+  if(v==='review') return {s1:T('Not sure','தெரியவில்லை'),s2:T(owner+' will check',owner+' சரிபார்ப்பார்'),cls:'t-reimb'};
+  return {s1:v,s2:'',cls:'t-direct'};
+}
+function payerInfo(v){
+  if(v==='me-direct') return {text:ownerName()+' '+T('paid','கொடுத்தார்'),cls:'t-direct'};
+  if(v==='me-to-dad') return {text:T('To ','→ ')+helperName(),cls:'t-todad'};
+  if(v==='dad-advance') return {text:helperName()+' — '+T('advance','முன்பணம்'),cls:'t-adv'};
+  if(v==='dad-own') return {text:helperName()+' — '+T('own money','சொந்தம்'),cls:'t-reimb'};
+  if(v==='review') return {text:T('Needs review','சரிபார்க்க'),cls:'t-reimb'};
+  return {text:v,cls:'t-direct'};
+}
+var METHODS=[{v:'Cash',en:'Cash',ta:'பணம்'},{v:'UPI',en:'UPI',ta:'UPI'},{v:'Bank transfer',en:'Bank transfer',ta:'வங்கி பரிமாற்றம்'},{v:'Cheque',en:'Cheque',ta:'காசோலை'}];
+var TABS=[
+ {k:'dashboard',en:'Home',ta:'முகப்பு',icon:'M3 12l9-9 9 9M5 10v10h14V10'},
+ {k:'add',en:'Add',ta:'சேர்',icon:'M12 5v14M5 12h14'},
+ {k:'ledger',en:'Ledger',ta:'பட்டியல்',icon:'M4 6h16M4 12h16M4 18h16'},
+ {k:'dad',en:'Dad',ta:'அப்பா',icon:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c0-4 4-6 8-6s8 2 8 6'},
+ {k:'summary',en:'Summary',ta:'சுருக்கம்',icon:'M4 20V10M10 20V4M16 20v-7M22 20H2'}
+];
+
+/* ============ STATE ============ */
+var lang=localStorage.getItem('lang')||'en';
+var identity=JSON.parse(localStorage.getItem('identity')||'null')||{role:'owner',owner:'',dad:''};
+if(identity.myName!==undefined&&identity.owner===undefined){ identity={owner:identity.role==='owner'?identity.myName:identity.otherName,dad:identity.role==='helper'?identity.myName:identity.otherName}; }
+identity.role='owner';
+var user=identity.owner||'';
+var DATA={loan:LOAN,expenses:[],transfers:[],disbursements:[],other:[],lists:[]};
+var picked=null, payer='me-direct', current='dashboard';
+var OTHER_CATS=[
+ {v:'Builder / contractor',en:'Builder / contractor',ta:'பில்டர் / ஒப்பந்ததாரர்'},
+ {v:'Loan / approval fee',en:'Loan / approval fee',ta:'கடன் / அனுமதி கட்டணம்'},
+ {v:'Documentation / legal',en:'Documentation / legal',ta:'ஆவணம் / சட்டம்'},
+ {v:'Registration / stamp duty',en:'Registration / stamp duty',ta:'பதிவு / முத்திரைத் தீர்வை'},
+ {v:'Professional fees',en:'Professional fees (architect/engineer)',ta:'கட்டிடக்கலை/பொறியியல் கட்டணம்'},
+ {v:'Govt approval / permit',en:'Govt approval / permit',ta:'அரசு அனுமதி / உரிமம்'},
+ {v:'Utility connection',en:'Utility connection (EB/water)',ta:'மின்/நீர் இணைப்பு'},
+ {v:'Insurance',en:'Insurance',ta:'காப்பீடு'},
+ {v:'Other',en:'Other',ta:'மற்றவை'}
+];
+var PAIDFROM=[{v:'loan',en:'Loan funds',ta:'கடன் தொகை'},{v:'own',en:'Own money',ta:'சொந்த பணம்'}];
+function isHidden_(r){ return r.Hidden===true||r.Hidden==='TRUE'||r.Hidden==='true'; }
+function L_custom(kind){ return (DATA.lists||[]).filter(function(r){return r.Kind===kind && !isHidden_(r)}); }
+function L_hidden(kind){ var s={}; (DATA.lists||[]).forEach(function(r){ if(r.Kind===kind && isHidden_(r)) s[r.Value]=1; }); return s; }
+// Full lists (defaults + custom) — used to RESOLVE labels, so old entries always read correctly
+function allFloors(){ return FLOORS.concat(L_custom('floor').map(function(r){return {v:r.Value,en:r.Value,ta:r.Value,_id:r.ID,_custom:1}})); }
+function allMethods(){ return METHODS.concat(L_custom('method').map(function(r){return {v:r.Value,en:r.Value,ta:r.Value,_id:r.ID,_custom:1}})); }
+function allOtherCats(){ return OTHER_CATS.concat(L_custom('otherCat').map(function(r){return {v:r.Value,en:r.Value,ta:r.Value,_id:r.ID,_custom:1}})); }
+function allMaterials(){ return M.concat(L_custom('material').map(function(r){return {en:r.Value,ta:r.Value,u:r.Extra||'',p:'custom',_id:r.ID,_custom:1}})); }
+// Effective lists (hidden removed) — used to POPULATE pickers/dropdowns
+function effFloors(){ var h=L_hidden('floor'); return allFloors().filter(function(f){return !h[f.v]}); }
+function effMethods(){ var h=L_hidden('method'); return allMethods().filter(function(m){return !h[m.v]}); }
+function effOtherCats(){ var h=L_hidden('otherCat'); return allOtherCats().filter(function(c){return !h[c.v]}); }
+function effMaterials(){ var h=L_hidden('material'); return allMaterials().filter(function(m){return !h[m.en]}); }
+function otherCatLabel(v){ var c=allOtherCats().find(function(x){return x.v===v}); return c?T(c.en,c.ta):v; }
+function paidFromLabel(v){ var f=PAIDFROM.find(function(x){return x.v===v}); return f?T(f.en,f.ta):v; }
+var editingExp=null, editingTr=null, editingLn=null, editingOther=null, editingOtherReceipt='', ledgerView='materials';
+var pendingPhoto=null; // {dataUrl, base64, mime}
+var pendingPhotoOther=null;
+
+function T(en,ta){ return lang==='ta'?ta:en; }
+function fmt(n){ return '₹'+Math.round(n||0).toLocaleString('en-IN'); }
+function num(x){ return Number(x)||0; }
+function matName(name){ var m=allMaterials().find(function(x){return x.en===name}); return m?(lang==='ta'?m.ta:m.en):name; }
+function esc(s){ return String(s==null?'':s).replace(/'/g,"\\'"); }
+
+function applyLang(){
+  document.documentElement.lang=lang==='ta'?'ta':'en';
+  document.querySelectorAll('[data-en]').forEach(function(el){ el.textContent=lang==='ta'?el.getAttribute('data-ta'):el.getAttribute('data-en'); });
+  document.getElementById('L-en').classList.toggle('on',lang==='en');
+  document.getElementById('L-ta').classList.toggle('on',lang==='ta');
+  document.getElementById('pick-search').placeholder=T('Search…','தேடு…');
+  document.getElementById('fil-q').placeholder=T('Search…','தேடு…');
+  document.getElementById('f-vendor').placeholder=T('e.g. Sri Murugan Steels','உதா. ஸ்ரீ முருகன்');
+  buildSelects(); buildPayer(); buildNav(); refreshChip(); renderAll();
+}
+function setLang(l){ lang=l; localStorage.setItem('lang',l); applyLang(); }
+function changeUser(){ openId(); }
+function refreshChip(){ document.getElementById('who-chip').textContent='⚙ '+T('Names','பெயர்கள்'); }
+function openId(){ document.getElementById('id-owner').value=identity.owner||''; document.getElementById('id-dad').value=identity.dad||''; document.getElementById('idsheet').classList.add('on'); }
+function closeId(){ document.getElementById('idsheet').classList.remove('on'); }
+function saveId(){ identity={role:'owner',owner:(document.getElementById('id-owner').value||'').trim(),dad:(document.getElementById('id-dad').value||'').trim()}; localStorage.setItem('identity',JSON.stringify(identity)); user=identity.owner||'Me'; document.getElementById('idsheet').classList.remove('on'); refreshChip(); buildSelects(); buildPayer(); renderAll(); }
+
+function buildSelects(){
+  var pf=document.getElementById('fil-floor'), pfv=pf?pf.value:'';
+  var pp=document.getElementById('fil-payer'), ppv=pp?pp.value:'';
+  var fo=effFloors().map(function(f){return '<option value="'+f.v+'">'+T(f.en,f.ta)+'</option>'}).join('');
+  document.getElementById('f-floor').innerHTML=fo;
+  document.getElementById('fil-floor').innerHTML='<option value="">'+T('All floors','அனைத்து மாடிகள்')+'</option>'+fo;
+  document.getElementById('t-method').innerHTML=effMethods().map(function(m){return '<option value="'+m.v+'">'+T(m.en,m.ta)+'</option>'}).join('');
+  document.getElementById('fil-payer').innerHTML='<option value="">'+T('All payers','அனைத்தும்')+'</option>'+PAYER_VALUES.map(function(v){return '<option value="'+v+'">'+payerInfo(v).text+'</option>'}).join('');
+  var oc=document.getElementById('o-cat'); if(oc) oc.innerHTML=effOtherCats().map(function(c){return '<option value="'+c.v+'">'+T(c.en,c.ta)+'</option>'}).join('');
+  var of=document.getElementById('o-from'); if(of) of.innerHTML=PAIDFROM.map(function(f){return '<option value="'+f.v+'">'+T(f.en,f.ta)+'</option>'}).join('');
+  var op=document.getElementById('o-payer'); if(op) op.innerHTML=['me-direct','dad-advance','dad-own'].map(function(v){return '<option value="'+v+'">'+payerInfo(v).text+'</option>'}).join('');
+  if(pf) pf.value=pfv; if(pp) pp.value=ppv;
+}
+function buildPayer(){
+  var balEl=document.getElementById('payer-bal');
+  if(balEl){ if(identity.role==='helper'){ var c=calc(); balEl.style.display='block'; balEl.innerHTML=T('You have ','உங்களிடம் ')+'<b>'+fmt(Math.max(0,c.dadBalance))+'</b>'+T(' of '+ownerName()+"'s money left",' '+ownerName()+' பணம் மீதம்'); } else balEl.style.display='none'; }
+  document.getElementById('payer-seg').innerHTML=payerChoices().map(function(v){ var o=payerOption(v); return '<button type="button" class="'+(v===payer?'on':'')+'" onclick="setPayer(\''+v+'\')"><span class="s1">'+o.s1+'</span><span class="s2">'+o.s2+'</span></button>'; }).join('');
+}
+function setPayer(v){ payer=v; buildPayer(); }
+function buildNav(){
+  document.getElementById('botnav').innerHTML=TABS.map(function(t){return '<button class="'+(t.k===current?'on':'')+'" onclick="go(\''+t.k+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+t.icon+'"/></svg>'+T(t.en,t.ta)+'</button>'}).join('');
+  document.getElementById('top-tabs').innerHTML=TABS.map(function(t){return '<button class="'+(t.k===current?'on':'')+'" onclick="go(\''+t.k+'\')">'+T(t.en,t.ta)+'</button>'}).join('');
+}
+function go(k){ current=k; document.querySelectorAll('.view').forEach(function(v){v.classList.remove('on')}); document.getElementById('v-'+k).classList.add('on'); buildNav(); window.scrollTo({top:0,behavior:'smooth'}); }
+function newExpense(){ cancelEditExpense(); go('add'); }
+function reviewJump(){ document.getElementById('fil-payer').value='review'; go('ledger'); renderLedger(); }
+function setLedgerView(v){ ledgerView=v; document.getElementById('lv-mat').classList.toggle('on',v==='materials'); document.getElementById('lv-oth').classList.toggle('on',v==='other'); renderLedger(); }
+
+var manageKind='otherCat';
+var MANAGE_KINDS=[
+ {k:'otherCat',en:'Categories',ta:'வகைகள்'},
+ {k:'material',en:'Materials',ta:'பொருட்கள்'},
+ {k:'floor',en:'Floors',ta:'மாடிகள்'},
+ {k:'method',en:'Payment methods',ta:'பணம் முறைகள்'}
+];
+function manageOpen(){ document.getElementById('manage').classList.add('on'); renderManageKinds(); renderManage(); }
+function manageClose(){ document.getElementById('manage').classList.remove('on'); }
+function setManageKind(k){ manageKind=k; renderManageKinds(); renderManage(); }
+function renderManageKinds(){
+  document.getElementById('manage-kinds').innerHTML=MANAGE_KINDS.map(function(x){return '<button class="pill '+(x.k===manageKind?'on':'')+'" onclick="setManageKind(\''+x.k+'\')">'+T(x.en,x.ta)+'</button>'}).join('');
+}
+function manageItems(kind){
+  if(kind==='material') return allMaterials().map(function(m){return {key:m.en,label:(lang==='ta'?m.ta:m.en),sub:m.u,custom:!!m._custom,id:m._id}});
+  if(kind==='floor') return allFloors().map(function(f){return {key:f.v,label:T(f.en,f.ta),custom:!!f._custom,id:f._id}});
+  if(kind==='method') return allMethods().map(function(m){return {key:m.v,label:T(m.en,m.ta),custom:!!m._custom,id:m._id}});
+  return allOtherCats().map(function(c){return {key:c.v,label:T(c.en,c.ta),custom:!!c._custom,id:c._id}});
+}
+function renderManage(){
+  var kind=manageKind, hid=L_hidden(kind), items=manageItems(kind);
+  var isMat=kind==='material';
+  var addRow='<div class="panel" style="margin-top:0"><label>'+T('Add new','புதிதாக சேர்')+'</label>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap">'+
+    '<input type="text" id="mng-name" placeholder="'+T('Name','பெயர்')+'" style="flex:2;min-width:120px">'+
+    (isMat?'<input type="text" id="mng-extra" placeholder="'+T('Unit (bag, kg…)','அலகு')+'" style="flex:1;min-width:90px">':'')+
+    '<button class="btn btn-primary btn-sm" onclick="listAdd()">'+T('Add','சேர்')+'</button></div><span class="msg" id="mng-msg" style="display:block;margin-top:8px"></span></div>';
+  var active=items.filter(function(it){return !hid[it.key]});
+  var listHtml=active.length?active.map(function(it){
+    return '<div class="rowline" style="align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)"><span>'+it.label+(it.sub?' <span style="color:var(--ink-faint);font-size:12px">· '+it.sub+'</span>':'')+(it.custom?' <span class="tag t-adv" style="font-size:10px">'+T('custom','சொந்தம்')+'</span>':'')+'</span>'+
+      '<span style="display:flex;gap:6px"><button class="iconbtn" onclick="renameItem(\''+kind+'\',\''+esc(it.key)+'\',\''+esc(it.label)+'\',\''+esc(it.sub||'')+'\','+(isMat?'true':'false')+')">✎</button>'+
+      '<button class="iconbtn del" onclick="listRemove(\''+kind+'\',\''+esc(it.key)+'\','+(it.custom?('\''+it.id+'\''):'null')+')">✕</button></span></div>';
+  }).join(''):('<div class="empty">'+T('Nothing here','ஒன்றும் இல்லை')+'</div>');
+  var hiddenKeys=Object.keys(hid);
+  var hiddenHtml='';
+  if(hiddenKeys.length){
+    hiddenHtml='<div class="grp-title">'+T('Hidden (tap to restore)','மறைக்கப்பட்டது (மீட்க தட்டவும்)')+'</div>'+hiddenKeys.map(function(k){
+      var lbl=(kind==='material'?matName(k):kind==='floor'?floorLabel(k):kind==='method'?(function(){var m=allMethods().find(function(x){return x.v===k});return m?T(m.en,m.ta):k})():otherCatLabel(k));
+      return '<div class="rowline" style="align-items:center;padding:8px 2px"><span style="color:var(--ink-faint)">'+lbl+'</span><button class="iconbtn" onclick="listRestore(\''+kind+'\',\''+esc(k)+'\')">↺</button></div>';
+    }).join('');
+  }
+  document.getElementById('manage-body').innerHTML='<div style="padding:6px 10px 20px">'+addRow+'<div style="margin-top:6px">'+listHtml+hiddenHtml+'</div></div>';
+}
+function afterListChange(){ return reload().then(function(){ buildSelects(); renderManage(); }); }
+function listErr(){ var m=document.getElementById('mng-msg'); var t=T('Could not save. Update Code.gs, run setupSheet, and redeploy a new version.','சேமிக்க முடியவில்லை. Code.gs புதுப்பித்து, setupSheet ஓட்டி, மீண்டும் deploy செய்யவும்.'); if(m){ m.className='msg err'; m.textContent=t; } else alert(t); }
+function listAdd(){
+  var name=(document.getElementById('mng-name').value||'').trim();
+  var msg=document.getElementById('mng-msg');
+  if(!name){ if(msg){ msg.className='msg err'; msg.textContent=T('Type a name first','முதலில் பெயரை உள்ளிடவும்'); } return; }
+  var extra=manageKind==='material'?((document.getElementById('mng-extra')||{}).value||'').trim():'';
+  if(msg){ msg.className='msg'; msg.textContent=T('Adding…','சேர்க்கிறது…'); }
+  Backend.addListItem({kind:manageKind,value:name,extra:extra,hidden:false}).then(afterListChange).catch(listErr);
+}
+function listRemove(kind,key,id){
+  if(id){ if(!confirm(T('Delete this item?','இதை நீக்கவா?'))) return; Backend.del('Lists',id).then(afterListChange).catch(listErr); }
+  else { Backend.addListItem({kind:kind,value:key,hidden:true}).then(afterListChange).catch(listErr); }
+}
+function listRestore(kind,key){
+  var row=(DATA.lists||[]).find(function(r){return r.Kind===kind&&r.Value===key&&isHidden_(r)});
+  if(row) Backend.del('Lists',row.ID).then(afterListChange).catch(listErr);
+}
+function renameItem(kind,key,label,sub,isMat){
+  var nv=prompt(T('New name:','புதிய பெயர்:'), label); if(nv===null) return; nv=nv.trim(); if(!nv||nv===label) return;
+  var ne=''; if(isMat){ var u=prompt(T('Unit (bag, kg…):','அலகு:'), sub||''); ne=(u===null?(sub||''):u).trim(); }
+  var m=document.getElementById('mng-msg'); if(m){ m.className='msg'; m.textContent=T('Updating…','புதுப்பிக்கிறது…'); }
+  Backend.renameListValue({kind:kind,oldValue:key,newValue:nv,extra:ne}).then(afterListChange).catch(listErr);
+}
+
+/* ============ PICKER ============ */
+function openPicker(){ document.getElementById('picker').classList.add('on'); document.getElementById('pick-search').value=''; renderPicker(); }
+function closePicker(){ document.getElementById('picker').classList.remove('on'); }
+function renderPicker(){
+  var q=document.getElementById('pick-search').value.toLowerCase().trim(), html='';
+  var mats=effMaterials();
+  PHASES.forEach(function(ph){
+    var items=mats.filter(function(m){ if(m.p!==ph.k) return false; if(q&&m.en.toLowerCase().indexOf(q)<0&&m.ta.indexOf(q)<0) return false; return true; });
+    if(!items.length) return;
+    html+='<div class="grp-title">'+T(ph.en,ph.ta)+'</div>';
+    items.forEach(function(m){
+      var pr=lang==='ta'?m.ta:m.en, se=lang==='ta'?m.en:m.ta;
+      html+='<div class="pick-item" onclick="choose(\''+esc(m.en)+'\')"><div><div class="n1">'+pr+'</div><div class="n2">'+se+'</div></div><span class="u">'+m.u+'</span></div>';
+    });
+  });
+  document.getElementById('pick-body').innerHTML=html||('<div class="empty">'+T('No match','பொருந்தவில்லை')+'</div>');
+}
+function choose(enName){
+  picked=allMaterials().find(function(m){return m.en===enName});
+  document.getElementById('mat-btn').classList.remove('empty-sel');
+  document.getElementById('mat-label').textContent=(lang==='ta'?picked.ta:picked.en);
+  if(!document.getElementById('f-unit').value) document.getElementById('f-unit').value=picked.u;
+  document.getElementById('type-suggest').innerHTML=suggestTypes(picked.en).map(function(t){return '<option value="'+t+'">'}).join('');
+  closePicker(); updateRate();
+}
+function updateRate(){
+  var q=num(document.getElementById('f-qty').value), a=num(document.getElementById('f-amount').value);
+  var h=document.getElementById('rate-hint');
+  if(q>0&&a>0){ var unit=document.getElementById('f-unit').value||(picked?picked.u:''); h.style.display='block'; h.innerHTML=T('Rate: ','விலை: ')+'<b>'+fmt(a/q)+' / '+unit+'</b>'; }
+  else h.style.display='none';
+}
+
+/* ============ PHOTO ============ */
+function compressImage(file, cb){
+  var img=new Image(), r=new FileReader();
+  r.onload=function(){ img.onload=function(){
+    var max=1280,w=img.width,h=img.height;
+    if(w>h&&w>max){h=Math.round(h*max/w);w=max;} else if(h>max){w=Math.round(w*max/h);h=max;}
+    var c=document.createElement('canvas'); c.width=w; c.height=h; c.getContext('2d').drawImage(img,0,0,w,h);
+    var dataUrl=c.toDataURL('image/jpeg',0.7);
+    cb({dataUrl:dataUrl, base64:dataUrl.split(',')[1], mime:'image/jpeg'});
+  }; img.src=r.result; };
+  r.readAsDataURL(file);
+}
+function onPhoto(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var hint=document.getElementById('photo-hint'); hint.textContent=T('Optimising…','சுருக்குகிறது…'); compressImage(f,function(p){ pendingPhoto=p; var t=document.getElementById('photo-thumb'); t.src=p.dataUrl; t.style.display='block'; hint.textContent=T('Photo ready','புகைப்படம் தயார்'); }); }
+function clearPhoto(){ pendingPhoto=null; document.getElementById('f-photo').value=''; var t=document.getElementById('photo-thumb'); t.style.display='none'; t.src=''; document.getElementById('photo-hint').textContent=''; }
+function onPhotoOther(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var hint=document.getElementById('o-photo-hint'); hint.textContent=T('Optimising…','சுருக்குகிறது…'); compressImage(f,function(p){ pendingPhotoOther=p; var t=document.getElementById('o-photo-thumb'); t.src=p.dataUrl; t.style.display='block'; hint.textContent=T('Photo ready','புகைப்படம் தயார்'); }); }
+function clearPhotoOther(){ pendingPhotoOther=null; var i=document.getElementById('o-photo'); if(i) i.value=''; var t=document.getElementById('o-photo-thumb'); if(t){ t.style.display='none'; t.src=''; } var h=document.getElementById('o-photo-hint'); if(h) h.textContent=''; }
+
+/* ============ SAVE EXPENSE ============ */
+function saveExpense(){
+  var amount=num(document.getElementById('f-amount').value), date=document.getElementById('f-date').value;
+  var msg=document.getElementById('exp-msg');
+  if(!picked){ msg.className='msg err'; msg.textContent=T('Choose a material','பொருளை தேர்ந்தெடு'); return; }
+  if(!date||amount<=0){ msg.className='msg err'; msg.textContent=T('Enter date & amount','தேதி & தொகை'); return; }
+  var btn=document.getElementById('save-exp'); btn.disabled=true; msg.className='msg'; msg.textContent=T('Saving…','சேமிக்கிறது…');
+  var qty=num(document.getElementById('f-qty').value);
+  var build=function(receiptUrl){
+    var p={ date:date, floor:document.getElementById('f-floor').value, category:CAT[picked.p],
+      material:picked.en, type:document.getElementById('f-type').value, quantity:qty,
+      unit:document.getElementById('f-unit').value||picked.u, rate:qty>0?Math.round(amount/qty):0,
+      paidBy:payer, amount:amount, vendor:document.getElementById('f-vendor').value,
+      bill:document.getElementById('f-bill').value, notes:document.getElementById('f-notes').value,
+      receiptUrl:receiptUrl, loggedBy:user||'—' };
+    var op;
+    if(editingExp){ p.id=editingExp; if(receiptUrl===undefined) p.receiptUrl=editingExpReceipt; op=Backend.updateExpense(p); }
+    else op=Backend.addExpense(p);
+    op.then(function(){ msg.className='msg ok'; msg.textContent=editingExp?T('Updated ✓','புதுப்பிக்கப்பட்டது ✓'):T('Saved ✓','சேமிக்கப்பட்டது ✓'); btn.disabled=false; resetExpenseForm(); reload(); setTimeout(function(){msg.textContent='';},2500); })
+      .catch(function(){ msg.className='msg err'; msg.textContent=T('Failed — check connection','தோல்வி'); btn.disabled=false; });
+  };
+  if(pendingPhoto){ pendingPhoto.__dataUrl=pendingPhoto.dataUrl;
+    Backend.uploadReceipt({data:pendingPhoto.base64,mime:pendingPhoto.mime,name:'receipt.jpg',__dataUrl:pendingPhoto.dataUrl})
+      .then(function(r){ build(r&&r.url?r.url:''); }).catch(function(){ build(''); });
+  } else build(editingExp?undefined:'');
+}
+var editingExpReceipt='';
+function resetExpenseForm(){
+  ['f-type','f-qty','f-unit','f-amount','f-vendor','f-bill','f-notes'].forEach(function(id){document.getElementById(id).value='';});
+  picked=null; document.getElementById('mat-btn').classList.add('empty-sel');
+  document.getElementById('mat-label').textContent=T('Tap to choose material','பொருளை தேர்ந்தெடுக்கவும்');
+  document.getElementById('rate-hint').style.display='none'; clearPhoto();
+  editingExp=null; editingExpReceipt='';
+  document.getElementById('exp-edit-badge').style.display='none';
+  document.getElementById('cancel-exp').style.display='none';
+  document.getElementById('exp-form-title').textContent=T('Add a purchase','புதிய வாங்குதல்');
+  document.getElementById('save-exp').textContent=T('Save purchase','சேமி');
+  payer=identity.role==='helper'?'dad-advance':'me-direct'; buildPayer();
+}
+function cancelEditExpense(){ resetExpenseForm(); }
+function startEditExpense(id){
+  var e=DATA.expenses.find(function(x){return x.ID===id}); if(!e) return;
+  editingExp=id; editingExpReceipt=e.ReceiptURL||'';
+  picked=allMaterials().find(function(m){return m.en===e.Material})||{en:e.Material,ta:e.Material,u:e.Unit,p:'misc'};
+  document.getElementById('mat-btn').classList.remove('empty-sel');
+  document.getElementById('mat-label').textContent=matName(e.Material);
+  document.getElementById('type-suggest').innerHTML=suggestTypes(e.Material).map(function(t){return '<option value="'+t+'">'}).join('');
+  document.getElementById('f-type').value=e.Type||'';
+  document.getElementById('f-qty').value=e.Quantity||'';
+  document.getElementById('f-unit').value=e.Unit||(picked?picked.u:'');
+  document.getElementById('f-amount').value=e.Amount||'';
+  document.getElementById('f-floor').value=e.Floor||'Ground floor';
+  document.getElementById('f-date').value=e.Date||new Date().toISOString().slice(0,10);
+  document.getElementById('f-vendor').value=e.Vendor||'';
+  document.getElementById('f-bill').value=e.Bill||'';
+  document.getElementById('f-notes').value=e.Notes||'';
+  payer=e.PaidBy||'me-direct'; buildPayer();
+  clearPhoto();
+  document.getElementById('photo-hint').textContent=e.ReceiptURL?T('Existing receipt kept. Add a new photo to replace.','ஏற்கனவே ரசீது உள்ளது.'):'';
+  document.getElementById('exp-edit-badge').style.display='';
+  document.getElementById('cancel-exp').style.display='';
+  document.getElementById('exp-form-title').textContent=T('Edit purchase','வாங்குதலை திருத்து');
+  document.getElementById('save-exp').textContent=T('Update purchase','புதுப்பி');
+  updateRate(); go('add');
+}
+
+/* ============ SAVE TRANSFER ============ */
+function saveTransfer(){
+  var amount=num(document.getElementById('t-amount').value), date=document.getElementById('t-date').value;
+  var msg=document.getElementById('tr-msg');
+  if(!date||amount<=0){ msg.className='msg err'; msg.textContent=T('Enter date & amount','தேதி & தொகை'); return; }
+  var btn=document.getElementById('save-tr'); btn.disabled=true; msg.className='msg'; msg.textContent=T('Saving…','சேமிக்கிறது…');
+  var p={date:date,amount:amount,method:document.getElementById('t-method').value,note:document.getElementById('t-note').value,loggedBy:user||'—'};
+  var op; if(editingTr){ p.id=editingTr; op=Backend.updateTransfer(p); } else op=Backend.addTransfer(p);
+  op.then(function(){ msg.className='msg ok'; msg.textContent=editingTr?T('Updated ✓','புதுப்பிக்கப்பட்டது ✓'):T('Recorded ✓','பதிவு ✓'); btn.disabled=false; resetTransferForm(); reload(); setTimeout(function(){msg.textContent='';},2500); })
+    .catch(function(){ msg.className='msg err'; msg.textContent=T('Failed','தோல்வி'); btn.disabled=false; });
+}
+function resetTransferForm(){
+  document.getElementById('t-amount').value=''; document.getElementById('t-note').value='';
+  editingTr=null; document.getElementById('tr-edit-badge').style.display='none';
+  document.getElementById('cancel-tr').style.display='none';
+  document.getElementById('tr-form-title').textContent=T('Advance given to Dad','அப்பாவுக்கு முன்பணம்');
+  document.getElementById('save-tr').textContent=T('Record advance','பதிவு செய்');
+}
+function cancelEditTransfer(){ resetTransferForm(); }
+function startEditTransfer(id){
+  var t=DATA.transfers.find(function(x){return x.ID===id}); if(!t) return;
+  editingTr=id;
+  document.getElementById('t-amount').value=t.Amount||'';
+  document.getElementById('t-method').value=t.Method||'Cash';
+  document.getElementById('t-date').value=t.Date||new Date().toISOString().slice(0,10);
+  document.getElementById('t-note').value=t.Note||'';
+  document.getElementById('tr-edit-badge').style.display='';
+  document.getElementById('cancel-tr').style.display='';
+  document.getElementById('tr-form-title').textContent=T('Edit advance','முன்பணம் திருத்து');
+  document.getElementById('save-tr').textContent=T('Update advance','புதுப்பி');
+  go('add'); setTimeout(function(){document.getElementById('t-amount').scrollIntoView({behavior:'smooth',block:'center'});},250);
+}
+
+function updateNet(){ var g=num(document.getElementById('l-gross').value), f=num(document.getElementById('l-fee').value); var h=document.getElementById('net-hint'); if(g>0){ h.style.display='block'; h.innerHTML=T('Net received: ','நிகர தொகை: ')+'<b>'+fmt(g-f)+'</b>'; } else h.style.display='none'; }
+function saveDisbursement(){
+  var gross=num(document.getElementById('l-gross').value), fee=num(document.getElementById('l-fee').value), date=document.getElementById('l-date').value;
+  var msg=document.getElementById('ln-msg');
+  if(!date||gross<=0){ msg.className='msg err'; msg.textContent=T('Enter date & gross amount','தேதி & தொகை'); return; }
+  var btn=document.getElementById('save-ln'); btn.disabled=true; msg.className='msg'; msg.textContent=T('Saving…','சேமிக்கிறது…');
+  var p={date:date,gross:gross,fee:fee,net:gross-fee,note:document.getElementById('l-note').value};
+  var op; if(editingLn){ p.id=editingLn; op=Backend.updateDisbursement(p); } else op=Backend.addDisbursement(p);
+  op.then(function(){ msg.className='msg ok'; msg.textContent=editingLn?T('Updated ✓','புதுப்பிக்கப்பட்டது ✓'):T('Recorded ✓','பதிவு ✓'); btn.disabled=false; resetDisbursementForm(); reload(); setTimeout(function(){msg.textContent='';},2500); })
+    .catch(function(){ msg.className='msg err'; msg.textContent=T('Failed','தோல்வி'); btn.disabled=false; });
+}
+function resetDisbursementForm(){
+  ['l-gross','l-fee','l-note'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('net-hint').style.display='none';
+  editingLn=null; document.getElementById('ln-edit-badge').style.display='none';
+  document.getElementById('cancel-ln').style.display='none';
+  document.getElementById('ln-form-title').textContent=T('Record a bank loan release','வங்கி கடன் வெளியீடு');
+  document.getElementById('save-ln').textContent=T('Record release','பதிவு செய்');
+}
+function cancelEditDisbursement(){ resetDisbursementForm(); }
+function startEditDisbursement(id){
+  var d=(DATA.disbursements||[]).find(function(x){return x.ID===id}); if(!d) return;
+  editingLn=id;
+  document.getElementById('l-gross').value=d.Gross||'';
+  document.getElementById('l-fee').value=d.Fee||'';
+  document.getElementById('l-date').value=d.Date||new Date().toISOString().slice(0,10);
+  document.getElementById('l-note').value=d.Note||'';
+  updateNet();
+  document.getElementById('ln-edit-badge').style.display='';
+  document.getElementById('cancel-ln').style.display='';
+  document.getElementById('ln-form-title').textContent=T('Edit loan release','வெளியீடு திருத்து');
+  document.getElementById('save-ln').textContent=T('Update release','புதுப்பி');
+  go('add'); setTimeout(function(){document.getElementById('l-gross').scrollIntoView({behavior:'smooth',block:'center'});},250);
+}
+
+function saveOther(){
+  var amount=num(document.getElementById('o-amount').value), date=document.getElementById('o-date').value;
+  var msg=document.getElementById('o-msg');
+  if(!date||amount<=0){ msg.className='msg err'; msg.textContent=T('Enter date & amount','தேதி & தொகை'); return; }
+  var btn=document.getElementById('save-o'); btn.disabled=true; msg.className='msg'; msg.textContent=T('Saving…','சேமிக்கிறது…');
+  var build=function(rcpt){
+    var p={ date:date, category:document.getElementById('o-cat').value, payee:document.getElementById('o-payee').value,
+      amount:amount, paidBy:document.getElementById('o-payer').value, paidFrom:document.getElementById('o-from').value,
+      bill:document.getElementById('o-bill').value, notes:document.getElementById('o-note').value,
+      receiptUrl:rcpt, loggedBy:user||'—' };
+    var op; if(editingOther){ p.id=editingOther; if(rcpt===undefined) p.receiptUrl=editingOtherReceipt; op=Backend.updateOther(p); } else op=Backend.addOther(p);
+    op.then(function(){ msg.className='msg ok'; msg.textContent=editingOther?T('Updated ✓','புதுப்பிக்கப்பட்டது ✓'):T('Saved ✓','சேமிக்கப்பட்டது ✓'); btn.disabled=false; resetOtherForm(); reload(); setTimeout(function(){msg.textContent='';},2500); })
+      .catch(function(){ msg.className='msg err'; msg.textContent=T('Failed — check connection','தோல்வி'); btn.disabled=false; });
+  };
+  if(pendingPhotoOther){ Backend.uploadReceipt({data:pendingPhotoOther.base64,mime:pendingPhotoOther.mime,name:'receipt.jpg',__dataUrl:pendingPhotoOther.dataUrl}).then(function(r){ build(r&&r.url?r.url:''); }).catch(function(){ build(''); }); }
+  else build(editingOther?undefined:'');
+}
+function resetOtherForm(){
+  ['o-payee','o-amount','o-bill','o-note'].forEach(function(id){document.getElementById(id).value='';});
+  clearPhotoOther(); editingOther=null; editingOtherReceipt='';
+  document.getElementById('o-edit-badge').style.display='none';
+  document.getElementById('cancel-o').style.display='none';
+  document.getElementById('o-form-title').textContent=T('Other payment (builder, fees, approvals…)','பிற செலவு (பில்டர், கட்டணம்…)');
+  document.getElementById('save-o').textContent=T('Save payment','சேமி');
+}
+function cancelEditOther(){ resetOtherForm(); }
+function startEditOther(id){
+  var e=(DATA.other||[]).find(function(x){return x.ID===id}); if(!e) return;
+  editingOther=id; editingOtherReceipt=e.ReceiptURL||'';
+  document.getElementById('o-cat').value=e.Category||'Other';
+  document.getElementById('o-payee').value=e.Payee||'';
+  document.getElementById('o-amount').value=e.Amount||'';
+  document.getElementById('o-from').value=e.PaidFrom||'own';
+  document.getElementById('o-payer').value=e.PaidBy||'me-direct';
+  document.getElementById('o-date').value=e.Date||new Date().toISOString().slice(0,10);
+  document.getElementById('o-bill').value=e.Bill||'';
+  document.getElementById('o-note').value=e.Notes||'';
+  clearPhotoOther();
+  document.getElementById('o-photo-hint').textContent=e.ReceiptURL?T('Existing receipt kept. Add a new photo to replace.','ஏற்கனவே ரசீது உள்ளது.'):'';
+  document.getElementById('o-edit-badge').style.display='';
+  document.getElementById('cancel-o').style.display='';
+  document.getElementById('o-form-title').textContent=T('Edit payment','செலவை திருத்து');
+  document.getElementById('save-o').textContent=T('Update payment','புதுப்பி');
+  go('add'); setTimeout(function(){document.getElementById('o-amount').scrollIntoView({behavior:'smooth',block:'center'});},250);
+}
+
+function del(tab,id){ if(!confirm(T('Delete this entry?','இதை நீக்கவா?'))) return; Backend.del(tab,id).then(reload); }
+
+/* ============ CALC ============ */
+function calc(){
+  var ex=DATA.expenses,tr=DATA.transfers,ot=DATA.other||[];
+  var all=ex.concat(ot);
+  var matTotal=ex.reduce(function(s,e){return s+num(e.Amount)},0);
+  var otherTotal=ot.reduce(function(s,e){return s+num(e.Amount)},0);
+  var total=matTotal+otherTotal;
+  var given=tr.reduce(function(s,t){return s+num(t.Amount)},0);
+  var advance=all.filter(function(e){return e.PaidBy==='dad-advance'}).reduce(function(s,e){return s+num(e.Amount)},0);
+  var own=all.filter(function(e){return e.PaidBy==='dad-own'}).reduce(function(s,e){return s+num(e.Amount)},0);
+  var meToDad=all.filter(function(e){return e.PaidBy==='me-to-dad'}).reduce(function(s,e){return s+num(e.Amount)},0);
+  var review=all.filter(function(e){return e.PaidBy==='review'});
+  var reviewAmt=review.reduce(function(s,e){return s+num(e.Amount)},0);
+  var builder=ot.filter(function(e){return e.Category==='Builder / contractor'}).reduce(function(s,e){return s+num(e.Amount)},0);
+  var spentFromOwn=ot.filter(function(e){return e.PaidFrom==='own'}).reduce(function(s,e){return s+num(e.Amount)},0);
+  var spentFromLoan=total-spentFromOwn;
+  var disb=DATA.disbursements||[];
+  var grossReleased=disb.reduce(function(s,d){return s+num(d.Gross)},0);
+  var fees=disb.reduce(function(s,d){return s+num(d.Fee)},0);
+  var netReleased=disb.reduce(function(s,d){return s+(num(d.Net)||(num(d.Gross)-num(d.Fee)))},0);
+  return {total:total,matTotal:matTotal,otherTotal:otherTotal,builder:builder,spentFromOwn:spentFromOwn,spentFromLoan:spentFromLoan,given:given,advance:advance,own:own,meToDad:meToDad,dadBalance:given+meToDad-advance,dadSpent:advance+own,reviewCount:review.length,reviewAmt:reviewAmt,grossReleased:grossReleased,fees:fees,netReleased:netReleased,cashInHand:netReleased-spentFromLoan,yetToRelease:Math.max(0,DATA.loan-grossReleased)};
+}
+function payerTag(v){ var o=payerInfo(v); return '<span class="tag '+o.cls+'">'+o.text+'</span>'; }
+function floorLabel(v){ var f=allFloors().find(function(x){return x.v===v}); return f?T(f.en,f.ta):v; }
+function metric(lab,val,cls){ return '<div class="metric"><div class="lab">'+lab+'</div><div class="val '+(cls||'')+'">'+val+'</div></div>'; }
+function empty(){ return '<div class="empty">'+T('Nothing here yet','இன்னும் பதிவு இல்லை')+'</div>'; }
+
+function renderAll(){ buildSelects(); renderDash(); renderLedger(); renderDad(); renderSummary(); }
+
+function renderDash(){
+  var c=calc();
+  var sanc=DATA.loan, relPct=sanc?Math.min(c.grossReleased/sanc*100,100):0;
+  var usePct=c.netReleased>0?Math.min(c.spentFromLoan/c.netReleased*100,100):0;
+  document.getElementById('dash-metrics').innerHTML=
+    metric(T('Cash in hand','கையிருப்பு'),fmt(c.cashInHand),c.cashInHand<0?'danger':c.cashInHand<100000?'warn':'ok')+
+    metric(T('Total spent','மொத்த செலவு'),fmt(c.total))+
+    metric(T('Received (net)','பெற்றது (நிகர)'),fmt(c.netReleased))+
+    metric(T('Yet to release','வர மீதம்'),fmt(c.yetToRelease));
+  var rels=(DATA.disbursements||[]).slice().sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))});
+  var relList=rels.length?('<div style="margin-top:12px">'+rels.map(function(d){var net=num(d.Net)||(num(d.Gross)-num(d.Fee));return '<div class="rowline" style="align-items:center"><span>'+d.Date+(d.Note?' · '+d.Note:'')+'<br><span style="color:var(--ink-faint);font-size:12px">'+fmt(d.Gross)+(num(d.Fee)>0?' − '+fmt(d.Fee)+' '+T('fee','கட்டணம்'):'')+'</span></span><span style="display:flex;align-items:center;gap:6px"><b>'+fmt(net)+'</b><button class="iconbtn" onclick="startEditDisbursement(\''+d.ID+'\')">✎</button><button class="iconbtn del" onclick="del(\'Loan\',\''+d.ID+'\')">✕</button></span></div>';}).join('')+'</div>'):('<div class="hint" style="margin-top:8px">'+T('No releases yet — add one in the Add tab.','இன்னும் பதிவு இல்லை — Add டேபில் சேர்க்கவும்.')+'</div>');
+  document.getElementById('loan-box').innerHTML=
+    '<div class="rowline"><span>'+T('Sanctioned','அனுமதிக்கப்பட்டது')+'</span><b>'+fmt(sanc)+'</b></div>'+
+    '<div class="rowline"><span>'+T('Released (gross)','வெளியிட்டது')+'</span><b>'+fmt(c.grossReleased)+'</b></div>'+
+    '<div class="bar"><i style="width:'+relPct+'%;background:var(--brand)"></i></div>'+
+    '<div class="rowline"><span>'+T('Fees paid','கட்டணம்')+'</span><b style="color:var(--amber)">'+fmt(c.fees)+'</b></div>'+
+    '<div class="rowline"><span>'+T('Net received','நிகர தொகை')+'</span><b>'+fmt(c.netReleased)+'</b></div>'+
+    '<div class="rowline"><span>'+T('Spent (total)','மொத்த செலவு')+'</span><b>'+fmt(c.total)+'</b></div>'+
+    '<div class="rowline" style="padding-left:10px"><span style="color:var(--ink-faint)">'+T('Materials','பொருட்கள்')+'</span><span style="color:var(--ink-faint)">'+fmt(c.matTotal)+'</span></div>'+
+    (c.builder>0?'<div class="rowline" style="padding-left:10px"><span style="color:var(--ink-faint)">'+T('Builder','பில்டர்')+'</span><span style="color:var(--ink-faint)">'+fmt(c.builder)+'</span></div>':'')+
+    ((c.otherTotal-c.builder)>0?'<div class="rowline" style="padding-left:10px"><span style="color:var(--ink-faint)">'+T('Fees & others','கட்டணம் & பிற')+'</span><span style="color:var(--ink-faint)">'+fmt(c.otherTotal-c.builder)+'</span></div>':'')+
+    '<div class="bar"><i style="width:'+usePct+'%;background:'+(usePct>90?'var(--red)':usePct>70?'var(--amber)':'var(--brand)')+'"></i></div>'+
+    (c.spentFromOwn>0?'<div class="rowline"><span>'+T('Of which, your own money','இதில் சொந்த பணம்')+'</span><b style="color:var(--amber)">'+fmt(c.spentFromOwn)+'</b></div>':'')+
+    '<div class="rowline"><span>'+T('Loan cash in hand','கடன் கையிருப்பு')+'</span><b style="color:'+(c.cashInHand<0?'var(--red)':'var(--brand-ink)')+'">'+fmt(c.cashInHand)+'</b></div>'+
+    relList;
+  document.getElementById('dad-mini').innerHTML=
+    '<div class="rowline"><span>'+T('Given to Dad','அப்பாவுக்கு கொடுத்தது')+'</span><b>'+fmt(c.given+c.meToDad)+'</b></div>'+
+    '<div class="rowline"><span>'+T('Dad spent','அப்பா செலவு')+'</span><b>'+fmt(c.dadSpent)+'</b></div>'+
+    '<div class="rowline"><span>'+T('Balance with Dad','அப்பாவிடம் மீதி')+'</span><b>'+fmt(Math.max(0,c.dadBalance))+'</b></div>'+
+    '<div class="rowline"><span>'+T('To reimburse Dad','திருப்பித் தர')+'</span><b style="color:'+(c.own>0?'var(--amber)':'var(--brand)')+'">'+fmt(c.own)+'</b></div>';
+  var recent=DATA.expenses.slice().sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))}).slice(0,5);
+  var html=recent.length?listCards(recent):empty();
+  if(identity.role==='owner'){ var cr=calc(); if(cr.reviewCount>0){ html='<div class="info" style="background:var(--amber-soft);color:var(--amber);cursor:pointer" onclick="reviewJump()">'+cr.reviewCount+' '+T('entries need review (','பதிவுகள் சரிபார்க்க (')+fmt(cr.reviewAmt)+'). '+T('Tap to fix who paid.','யார் கொடுத்தது என சரிசெய்ய தட்டவும்.')+'</div>'+html; } }
+  if(!LIVE && !DATA.expenses.length && !DATA.transfers.length)
+    html+='<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-sm" onclick="loadSample()">'+T('Load sample data','மாதிரி தரவு')+'</button></div>';
+  if(!LIVE && (DATA.expenses.length||DATA.transfers.length))
+    html+='<div style="margin-top:10px"><button class="btn btn-sm btn-ghost" onclick="clearAllDemo()">'+T('Clear sample data','அழி')+'</button></div>';
+  document.getElementById('recent').innerHTML=html;
+}
+
+function rowSub(e){
+  var bits=[];
+  if(e.Type) bits.push(e.Type);
+  if(num(e.Quantity)>0) bits.push((e.Quantity)+' '+(e.Unit||'')+(num(e.Rate)>0?' @ '+fmt(e.Rate):''));
+  return bits.join(' · ');
+}
+function entryCard(e){
+  var isOther=!e.Material;
+  var title=isOther?otherCatLabel(e.Category):matName(e.Material);
+  var sub=isOther?(e.Payee||''):rowSub(e);
+  var who=(e.LoggedBy&&e.LoggedBy!=='—')?' · '+e.LoggedBy:'';
+  var meta=isOther?(e.Date+who):((e.Vendor||'—')+' · '+e.Date+who);
+  var rec=e.ReceiptURL?'<a class="receipt-link" href="'+e.ReceiptURL+'" target="_blank">📎 '+T('Receipt','ரசீது')+'</a>':'';
+  var tagL=isOther?(e.PaidFrom?'<span class="floortag">'+paidFromLabel(e.PaidFrom)+'</span>':''):('<span class="floortag">'+floorLabel(e.Floor)+'</span>');
+  var editFn=isOther?'startEditOther':'startEditExpense';
+  var delTab=isOther?'Other':'Expenses';
+  return '<div class="m-card"><div class="top"><div><div class="mat">'+title+'</div>'+
+    (sub?'<div class="sub">'+sub+'</div>':'')+
+    '<div class="meta">'+meta+'</div></div>'+
+    '<div class="a">'+fmt(e.Amount)+'</div></div>'+
+    '<div class="foot">'+tagL+payerTag(e.PaidBy)+rec+
+    '<span style="margin-left:auto;display:flex;gap:6px">'+
+    '<button class="iconbtn" onclick="'+editFn+'(\''+e.ID+'\')">✎</button>'+
+    '<button class="iconbtn del" onclick="del(\''+delTab+'\',\''+e.ID+'\')">✕</button></span></div></div>';
+}
+function listCards(rows){ return rows.map(entryCard).join(''); }
+
+function renderLedger(){
+  var fp=document.getElementById('fil-payer').value, q=document.getElementById('fil-q').value.toLowerCase().trim();
+  var out=document.getElementById('ledger-out');
+  if(ledgerView==='other'){
+    var rowsO=(DATA.other||[]).filter(function(e){
+      if(fp&&e.PaidBy!==fp) return false;
+      if(q){ var hay=((e.Payee||'')+' '+otherCatLabel(e.Category)+' '+(e.Category||'')+' '+(e.Notes||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+      return true;
+    }).sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))});
+    var totalO=rowsO.reduce(function(s,e){return s+num(e.Amount)},0);
+    document.getElementById('ledger-total').textContent=rowsO.length+' '+T('entries','பதிவுகள்')+' · '+fmt(totalO);
+    if(!rowsO.length){ out.innerHTML='<div class="panel">'+empty()+'</div>'; return; }
+    if(window.matchMedia('(min-width:720px)').matches){
+      out.innerHTML='<div class="panel tbl-scroll"><table><thead><tr>'+
+        '<th>'+T('Date','தேதி')+'</th><th>'+T('Category','வகை')+'</th><th>'+T('Paid to','யாருக்கு')+'</th><th>'+T('From','எந்த பணம்')+'</th><th>'+T('Paid by','யார்')+'</th><th class="amt">'+T('Amount','தொகை')+'</th><th></th></tr></thead><tbody>'+
+        rowsO.map(function(e){ var rec=e.ReceiptURL?' <a class="receipt-link" href="'+e.ReceiptURL+'" target="_blank">📎</a>':''; return '<tr><td>'+e.Date+'</td><td>'+otherCatLabel(e.Category)+'</td><td>'+(e.Payee||'—')+(e.Bill?' <span style="color:var(--ink-faint);font-size:12px">'+e.Bill+'</span>':'')+rec+'</td><td>'+(e.PaidFrom?paidFromLabel(e.PaidFrom):'—')+'</td><td>'+payerTag(e.PaidBy)+'</td><td class="amt">'+fmt(e.Amount)+'</td><td style="white-space:nowrap"><button class="iconbtn" onclick="startEditOther(\''+e.ID+'\')">✎</button> <button class="iconbtn del" onclick="del(\'Other\',\''+e.ID+'\')">✕</button></td></tr>'; }).join('')+'</tbody></table></div>';
+    } else out.innerHTML=listCards(rowsO);
+    return;
+  }
+  var ff=document.getElementById('fil-floor').value;
+  var rows=DATA.expenses.filter(function(e){
+    if(ff&&e.Floor!==ff) return false; if(fp&&e.PaidBy!==fp) return false;
+    if(q){ var hay=((e.Vendor||'')+' '+e.Material+' '+matName(e.Material)+' '+(e.Type||'')+' '+(e.Notes||'')).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    return true;
+  }).sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))});
+  var total=rows.reduce(function(s,e){return s+num(e.Amount)},0);
+  document.getElementById('ledger-total').textContent=rows.length+' '+T('entries','பதிவுகள்')+' · '+fmt(total);
+  if(!rows.length){ out.innerHTML='<div class="panel">'+empty()+'</div>'; return; }
+  if(window.matchMedia('(min-width:720px)').matches){
+    out.innerHTML='<div class="panel tbl-scroll"><table><thead><tr>'+
+      '<th>'+T('Date','தேதி')+'</th><th>'+T('Material','பொருள்')+'</th><th>'+T('Type','வகை')+'</th><th>'+T('Qty','அளவு')+'</th><th>'+T('Floor','மாடி')+'</th><th>'+T('Vendor','கடை')+'</th><th>'+T('Paid by','யார்')+'</th><th class="amt">'+T('Amount','தொகை')+'</th><th></th></tr></thead><tbody>'+
+      rows.map(function(e){
+        var rec=e.ReceiptURL?' <a class="receipt-link" href="'+e.ReceiptURL+'" target="_blank">📎</a>':'';
+        return '<tr><td>'+e.Date+'</td><td>'+matName(e.Material)+'</td><td>'+(e.Type||'—')+'</td><td>'+(num(e.Quantity)>0?(e.Quantity+' '+(e.Unit||'')):'—')+'</td><td><span class="floortag">'+floorLabel(e.Floor)+'</span></td><td>'+(e.Vendor||'—')+(e.Bill?' <span style="color:var(--ink-faint);font-size:12px">'+e.Bill+'</span>':'')+rec+'</td><td>'+payerTag(e.PaidBy)+'</td><td class="amt">'+fmt(e.Amount)+'</td><td style="white-space:nowrap"><button class="iconbtn" onclick="startEditExpense(\''+e.ID+'\')">✎</button> <button class="iconbtn del" onclick="del(\'Expenses\',\''+e.ID+'\')">✕</button></td></tr>';
+      }).join('')+'</tbody></table></div>';
+  } else out.innerHTML=listCards(rows);
+}
+
+function renderDad(){
+  var c=calc();
+  document.getElementById('dad-metrics').innerHTML=
+    metric(T('Advance given','கொடுத்த முன்பணம்'),fmt(c.given+c.meToDad))+
+    metric(T('Dad spent','அப்பா செலவு'),fmt(c.dadSpent))+
+    metric(T('Balance with Dad','மீதி'),fmt(Math.max(0,c.dadBalance)),'ok')+
+    metric(T('To reimburse','திருப்பித் தர'),fmt(c.own),c.own>0?'warn':'');
+  var tr=DATA.transfers.slice().sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))});
+  document.getElementById('dad-transfers').innerHTML=tr.length?('<div class="tbl-scroll"><table><thead><tr><th>'+T('Date','தேதி')+'</th><th>'+T('Method','முறை')+'</th><th>'+T('Note','குறிப்பு')+'</th><th class="amt">'+T('Amount','தொகை')+'</th><th></th></tr></thead><tbody>'+
+    tr.map(function(t){var m=allMethods().find(function(x){return x.v===t.Method}); return '<tr><td>'+t.Date+'</td><td>'+(m?T(m.en,m.ta):t.Method)+'</td><td>'+(t.Note||'—')+'</td><td class="amt">'+fmt(t.Amount)+'</td><td style="white-space:nowrap"><button class="iconbtn" onclick="startEditTransfer(\''+t.ID+'\')">✎</button> <button class="iconbtn del" onclick="del(\'Transfers\',\''+t.ID+'\')">✕</button></td></tr>'}).join('')+'</tbody></table></div>'):empty();
+  var dp=DATA.expenses.concat(DATA.other||[]).filter(function(e){return e.PaidBy==='dad-advance'||e.PaidBy==='dad-own'}).sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))});
+  document.getElementById('dad-purchases').innerHTML=dp.length?listCards(dp):empty();
+}
+
+function renderSummary(){
+  renderMonthChart();
+  var grand=calc().total;
+  // material quantities
+  var byMat={};
+  DATA.expenses.forEach(function(e){ var k=e.Material; if(!byMat[k]) byMat[k]={qty:0,amt:0,unit:e.Unit||''}; byMat[k].qty+=num(e.Quantity); byMat[k].amt+=num(e.Amount); if(!byMat[k].unit&&e.Unit) byMat[k].unit=e.Unit; });
+  var mats=Object.keys(byMat).sort(function(a,b){return byMat[b].amt-byMat[a].amt});
+  document.getElementById('mat-qty').innerHTML=mats.length?('<div class="tbl-scroll"><table><thead><tr><th>'+T('Material','பொருள்')+'</th><th>'+T('Total qty','மொத்த அளவு')+'</th><th class="amt">'+T('Spent','செலவு')+'</th><th class="amt">'+T('Avg rate','சராசரி விலை')+'</th></tr></thead><tbody>'+
+    mats.map(function(k){var o=byMat[k]; var avg=o.qty>0?o.amt/o.qty:0; return '<tr><td>'+matName(k)+'</td><td>'+(o.qty>0?(Math.round(o.qty*100)/100)+' '+o.unit:'—')+'</td><td class="amt">'+fmt(o.amt)+'</td><td class="amt">'+(avg>0?fmt(avg)+'/'+o.unit:'—')+'</td></tr>'}).join('')+'</tbody></table></div>'):empty();
+  // by category
+  var byCat={}; DATA.expenses.forEach(function(e){ byCat[e.Category]=(byCat[e.Category]||0)+num(e.Amount); });
+  var cats=Object.keys(byCat).sort(function(a,b){return byCat[b]-byCat[a]});
+  document.getElementById('sum-cat').innerHTML=cats.length?cats.map(function(cat){var v=byCat[cat],pct=grand?v/grand*100:0; return barRow(cat,v,pct,'var(--blue)');}).join(''):empty();
+  // by floor
+  var byFloor={}; DATA.expenses.forEach(function(e){ byFloor[e.Floor]=(byFloor[e.Floor]||0)+num(e.Amount); });
+  var floors=Object.keys(byFloor).sort(function(a,b){return byFloor[b]-byFloor[a]});
+  document.getElementById('sum-floor').innerHTML=floors.length?floors.map(function(fl){var v=byFloor[fl],pct=grand?v/grand*100:0; return barRow(floorLabel(fl),v,pct,'var(--brand)');}).join(''):empty();
+  // other payments by type
+  var byOth={}; (DATA.other||[]).forEach(function(e){ byOth[e.Category]=(byOth[e.Category]||0)+num(e.Amount); });
+  var oc=Object.keys(byOth).sort(function(a,b){return byOth[b]-byOth[a]});
+  var othTotal=oc.reduce(function(s,k){return s+byOth[k]},0);
+  document.getElementById('sum-other').innerHTML=oc.length?oc.map(function(k){var v=byOth[k],pct=othTotal?v/othTotal*100:0; return barRow(otherCatLabel(k),v,pct,'var(--amber)');}).join(''):empty();
+}
+function barRow(label,val,pct,color){ return '<div style="margin-bottom:12px"><div class="rowline"><span>'+label+'</span><span><b>'+fmt(val)+'</b> · '+pct.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+pct+'%;background:'+color+'"></i></div></div>'; }
+
+function renderMonthChart(){
+  var box=document.getElementById('month-chart');
+  if(!DATA.expenses.length){ box.innerHTML=empty(); return; }
+  var byMonth={};
+  DATA.expenses.forEach(function(e){ var m=String(e.Date).slice(0,7); if(/^\d{4}-\d{2}$/.test(m)) byMonth[m]=(byMonth[m]||0)+num(e.Amount); });
+  var months=Object.keys(byMonth).sort();
+  if(!months.length){ box.innerHTML=empty(); return; }
+  var max=Math.max.apply(null,months.map(function(m){return byMonth[m]}));
+  var n=months.length, barW=Math.min(64,Math.max(34,Math.floor(560/n)-14)), gap=14, padL=10, padB=44, padT=24;
+  var W=Math.max(320, padL*2 + n*(barW+gap)), H=240, plotH=H-padB-padT;
+  var monthName=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var svg='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+  months.forEach(function(m,i){
+    var v=byMonth[m], h=max>0?Math.round(v/max*plotH):0, x=padL+i*(barW+gap), y=padT+plotH-h;
+    var lab=monthName[parseInt(m.slice(5,7),10)-1]+" '"+m.slice(2,4);
+    svg+='<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+Math.max(h,2)+'" rx="6" fill="var(--brand)"/>';
+    svg+='<text x="'+(x+barW/2)+'" y="'+(y-7)+'" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">'+shortAmt(v)+'</text>';
+    svg+='<text x="'+(x+barW/2)+'" y="'+(H-22)+'" text-anchor="middle" font-size="11" fill="var(--ink-soft)">'+lab+'</text>';
+  });
+  svg+='</svg>';
+  box.innerHTML=svg;
+}
+function shortAmt(n){ if(n>=10000000) return '₹'+(n/10000000).toFixed(2)+'Cr'; if(n>=100000) return '₹'+(n/100000).toFixed(2)+'L'; if(n>=1000) return '₹'+Math.round(n/1000)+'k'; return '₹'+Math.round(n); }
+
+/* ============ CSV ============ */
+function exportCSV(which){
+  var rows, head, name;
+  if(which==='expenses'){
+    head=['Date','Material','Type','Quantity','Unit','Rate','PaidBy','Amount','Vendor','Bill','Floor','Category','Notes','ReceiptURL','LoggedBy'];
+    rows=DATA.expenses.slice().sort(function(a,b){return String(a.Date).localeCompare(String(b.Date))}).map(function(e){return head.map(function(h){return e[h]!==undefined?e[h]:''})});
+    name='purchases.csv';
+  } else if(which==='other'){
+    head=['Date','Category','Payee','Amount','PaidFrom','PaidBy','Bill','Notes','ReceiptURL','LoggedBy'];
+    rows=(DATA.other||[]).slice().sort(function(a,b){return String(a.Date).localeCompare(String(b.Date))}).map(function(e){return head.map(function(h){return e[h]!==undefined?e[h]:''})});
+    name='other-payments.csv';
+  } else {
+    head=['Date','Amount','Method','Note','LoggedBy'];
+    rows=DATA.transfers.slice().sort(function(a,b){return String(a.Date).localeCompare(String(b.Date))}).map(function(t){return head.map(function(h){return t[h]!==undefined?t[h]:''})});
+    name='advances.csv';
+  }
+  var csv=[head].concat(rows).map(function(r){return r.map(function(c){c=String(c==null?'':c); return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',')}).join('\n');
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+/* ============ BOOT ============ */
+function reload(){ return Backend.getAll().then(function(d){ DATA=d; LOAN=d.loan||LOAN; renderAll(); }); }
+function start(){
+  if(!LIVE){ var b=document.getElementById('demo-banner'); b.style.display='block'; b.textContent=T('Demo mode — data saved on this device only. Deploy with Apps Script to sync the shared sheet.','டெமோ பயன்முறை — இந்த சாதனத்தில் மட்டும்.'); }
+  var today=new Date().toISOString().slice(0,10);
+  document.getElementById('f-date').value=today; document.getElementById('t-date').value=today; document.getElementById('l-date').value=today; document.getElementById('o-date').value=today;
+  payer=identity.role==='helper'?'dad-advance':'me-direct';
+  refreshChip(); applyLang();
+  Backend.getAll().then(function(d){ DATA=d; LOAN=d.loan||LOAN; document.getElementById('boot').style.display='none'; go('dashboard'); renderAll(); })
+  .catch(function(){ document.getElementById('boot').textContent=T('Could not load data.','தரவை ஏற்ற முடியவில்லை.'); });
+}
+window.addEventListener('resize',function(){ if(current==='ledger') renderLedger(); if(current==='summary') renderMonthChart(); });
+start();
+</script>
+</body>
+</html>
